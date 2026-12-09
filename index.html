@@ -3,44 +3,44 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0d8f86">
+<meta name="theme-color" content="#070b10">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Watchtower">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>Watchtower</title>
-<script>try{var _t=localStorage.getItem("wt_theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+<script>try{var _t=localStorage.getItem("wt_theme");if(!localStorage.getItem("wt_look_v4")){localStorage.setItem("wt_look_v4","1");if(_t!=="light"){_t="dark";localStorage.setItem("wt_theme","dark");}}if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){document.documentElement.setAttribute("data-theme","dark");}</script>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
   :root{
     --bg:#f4f6fa; --sfc:#ffffff; --ink:#16202e; --mut:#6b7688; --bd:#e7ebf1;
     --teal:#0d8f86; --teald:#0a6a63; --tealw:#e2f2f0;
     --crit:#d64545; --critw:#fbe7e7; --warn:#b9770a; --warnw:#fbefd8;
-    --info:#3a6fd4; --infow:#e6edfb; --ok:#2c8a5b; --okw:#e0f0e7;
+    --info:#3a6fd4; --infow:#e6edfb; --ok:#2c8a5b; --okw:#e0f0e7; --gold:#c98a12; --deep:#eef3f2; --line:#e7ebf1;
     --safe-top:env(safe-area-inset-top,0px); --safe-bot:env(safe-area-inset-bottom,0px);
   }
   @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){
-    --bg:#0d1219; --sfc:#141c26; --ink:#eaf0f7; --mut:#8593a5; --bd:#26313f;
-    --teal:#2bc0b4; --teald:#57d3c8; --tealw:#123029;
-    --crit:#f2696b; --critw:#331a1c; --warn:#e0a63c; --warnw:#2f2410;
-    --info:#6c9bf0; --infow:#141f33; --ok:#54c188; --okw:#122a1e;
+    --bg:#070b10; --sfc:#0e151d; --ink:#e8eef5; --mut:#8a97a8; --bd:#1c2733;
+    --teal:#2bc0b4; --teald:#57d3c8; --tealw:#0f2a2a;
+    --crit:#f2696b; --critw:#2e1517; --warn:#f5b14c; --warnw:#2c2110;
+    --info:#6c9bf0; --infow:#141f33; --ok:#34d399; --okw:#0f2a20; --gold:#ffd58a; --deep:#0b141b; --line:#16202b;
   }}
   :root[data-theme="dark"]{
-    --bg:#0d1219; --sfc:#141c26; --ink:#eaf0f7; --mut:#8593a5; --bd:#26313f;
-    --teal:#2bc0b4; --teald:#57d3c8; --tealw:#123029;
-    --crit:#f2696b; --critw:#331a1c; --warn:#e0a63c; --warnw:#2f2410;
-    --info:#6c9bf0; --infow:#141f33; --ok:#54c188; --okw:#122a1e;
+    --bg:#070b10; --sfc:#0e151d; --ink:#e8eef5; --mut:#8a97a8; --bd:#1c2733;
+    --teal:#2bc0b4; --teald:#57d3c8; --tealw:#0f2a2a;
+    --crit:#f2696b; --critw:#2e1517; --warn:#f5b14c; --warnw:#2c2110;
+    --info:#6c9bf0; --infow:#141f33; --ok:#34d399; --okw:#0f2a20; --gold:#ffd58a; --deep:#0b141b; --line:#16202b;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   [hidden]{display:none!important}
   html,body{margin:0;height:100%}
   body{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none;
-    background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
     line-height:1.5;-webkit-font-smoothing:antialiased}
-  .mono{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+  .mono{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
   #app{max-width:520px;height:100%;margin:0 auto;display:flex;flex-direction:column}
 
   .topbar{padding:calc(12px + var(--safe-top)) 18px 12px;display:flex;align-items:center;justify-content:space-between}
@@ -48,7 +48,7 @@
   .brand .lg{display:inline-flex;width:23px;height:23px;flex:none}
   .brand .lg svg{width:23px;height:23px;display:block}
   .brandwrap{display:flex;flex-direction:column;gap:2px;min-width:0}
-  .tenant{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tenant{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .tenant .dot{color:var(--teal);font-size:8px;flex:none}
   .tenant b{color:var(--ink);font-weight:600;letter-spacing:.04em}
   .gear{width:34px;height:34px;border-radius:10px;background:var(--sfc);border:1px solid var(--bd);display:grid;place-items:center;color:var(--mut);font-size:15px;cursor:pointer}
@@ -69,9 +69,9 @@
   .tile{background:var(--sfc);border:1px solid var(--bd);border-radius:16px;padding:15px;cursor:pointer;text-align:left;transition:transform .12s}
   .tile:active{transform:scale(.97)}
   .tile .n{font-size:28px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1}
-  .tile .l{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;font-family:"IBM Plex Mono",monospace;margin-top:7px}
+  .tile .l{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;font-family:"JetBrains Mono",monospace;margin-top:7px}
 
-  .lbl{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin:24px 2px 10px;font-weight:600}
+  .lbl{font-family:"JetBrains Mono",monospace;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin:24px 2px 10px;font-weight:600}
 
   .alert{display:flex;gap:11px;background:var(--sfc);border:1px solid var(--bd);border-radius:15px;padding:13px 14px;position:relative;overflow:hidden;cursor:pointer;transition:transform .12s}
   .alert:active{transform:scale(.98)}
@@ -82,7 +82,7 @@
   .alert .tx{flex:1;min-width:0}
   .alert .tt{font-weight:600;font-size:13.5px;letter-spacing:-.005em;line-height:1.3}
   .alert .st{font-size:12px;color:var(--mut);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .alert .tm{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--mut);flex:none;padding-top:3px}
+  .alert .tm{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--mut);flex:none;padding-top:3px}
   .alert .chev{color:var(--mut);font-size:16px;align-self:center;opacity:.5}
   .bg-crit{background:var(--crit)} .bg-warn{background:var(--warn)} .bg-info{background:var(--info)} .bg-ok{background:var(--ok)}
   .c-crit{color:var(--crit)} .c-warn{color:var(--warn)} .c-info{color:var(--info)} .c-ok{color:var(--ok)}
@@ -105,7 +105,7 @@
   .btn.solid{background:var(--teal);color:#fff} .btn.small{width:auto;padding:10px 16px;font-size:13px}
   .btn.ghost{background:var(--sfc);border:1.5px solid var(--bd);color:var(--ink)}
   .btn.danger{background:var(--crit);color:#fff}
-  .field{width:100%;font-family:"IBM Plex Mono",monospace;font-size:13px;padding:12px 13px;border:1px solid var(--bd);border-radius:11px;background:var(--sfc);color:var(--ink);margin-top:6px}
+  .field{width:100%;font-family:"JetBrains Mono",monospace;font-size:13px;padding:12px 13px;border:1px solid var(--bd);border-radius:11px;background:var(--sfc);color:var(--ink);margin-top:6px}
   .flabel{font-size:12px;font-weight:600;color:var(--ink);margin-top:16px;display:block}
   .fhint{font-size:11.5px;color:var(--mut);margin-top:3px}
 
@@ -117,7 +117,7 @@
   .dmeta{font-size:12px;color:var(--mut);margin-top:4px}
   .facts{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--bd);border:1px solid var(--bd);border-radius:14px;overflow:hidden;margin-top:16px}
   .facts .f{background:var(--sfc);padding:12px 13px}
-  .facts .fl{font-family:"IBM Plex Mono",monospace;font-size:9.5px;letter-spacing:.06em;color:var(--mut);text-transform:uppercase}
+  .facts .fl{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.06em;color:var(--mut);text-transform:uppercase}
   .facts .fv{font-weight:600;font-size:13px;margin-top:3px;word-break:break-word}
   .why{background:var(--sfc);border:1px solid var(--bd);border-radius:14px;padding:13px 14px;margin-top:16px;font-size:12.5px;color:var(--ink);line-height:1.55}
   .why b{color:var(--teal)}
@@ -157,9 +157,9 @@
   .pin-hit{fill:transparent;cursor:pointer}
   .pulse{transform-origin:center;transform-box:fill-box;animation:pulse 2s ease-out infinite}
   @keyframes pulse{0%{opacity:.55;r:2.4}70%{opacity:0;r:9}100%{opacity:0;r:9}}
-  .mapcap{position:absolute;left:12px;bottom:9px;font-family:"IBM Plex Mono",monospace;font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);opacity:.8}
+  .mapcap{position:absolute;left:12px;bottom:9px;font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);opacity:.8}
   .geolist{margin-top:16px}
-  .rbadge{display:inline-flex;align-items:center;gap:4px;font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:999px;font-family:"IBM Plex Mono",monospace;letter-spacing:.03em;text-transform:uppercase}
+  .rbadge{display:inline-flex;align-items:center;gap:4px;font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:999px;font-family:"JetBrains Mono",monospace;letter-spacing:.03em;text-transform:uppercase}
 
   /* attacks */
   .actrls{display:flex;gap:8px;margin:2px 0 11px}
@@ -174,27 +174,27 @@
   .amap{position:relative;border:1px solid var(--bd);border-radius:16px;overflow:hidden;background-color:var(--sfc);
       background-image:radial-gradient(120% 130% at 50% -5%, color-mix(in srgb, var(--teal) 9%, var(--sfc)), var(--sfc))}
   .amap canvas{display:block;width:100%}
-  .amap .cap{position:absolute;left:12px;top:11px;font-family:"IBM Plex Mono",monospace;font-size:9px;letter-spacing:.09em;text-transform:uppercase;color:var(--mut)}
-  .amap .lb{position:absolute;right:11px;top:10px;display:flex;align-items:center;gap:5px;font-family:"IBM Plex Mono",monospace;font-size:9px;letter-spacing:.06em;color:var(--teal)}
+  .amap .cap{position:absolute;left:12px;top:11px;font-family:"JetBrains Mono",monospace;font-size:9px;letter-spacing:.09em;text-transform:uppercase;color:var(--mut)}
+  .amap .lb{position:absolute;right:11px;top:10px;display:flex;align-items:center;gap:5px;font-family:"JetBrains Mono",monospace;font-size:9px;letter-spacing:.06em;color:var(--teal)}
   .amap .lb .d{width:6px;height:6px;border-radius:50%;background:var(--teal);box-shadow:0 0 6px var(--teal);animation:blink 1.6s infinite}
   @keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
   .scrub{margin-top:11px;background:var(--sfc);border:1px solid var(--bd);border-radius:13px;padding:9px 12px;display:flex;align-items:center;gap:11px}
   .play{width:34px;height:34px;border-radius:9px;background:var(--warn);color:#3a2600;border:none;font-size:14px;cursor:pointer;flex:none;display:grid;place-items:center}
   .track{position:relative;flex:1}
   .track canvas{display:block;width:100%;height:36px;cursor:pointer}
-  .tlabel{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--mut);min-width:66px;text-align:right}
+  .tlabel{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--mut);min-width:66px;text-align:right}
   .astats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}
   .astat{background:var(--sfc);border:1px solid var(--bd);border-radius:13px;padding:11px 12px}
   .astat .n{font-size:19px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-  .astat .l{font-size:9px;color:var(--mut);margin-top:2px;text-transform:uppercase;letter-spacing:.05em;font-family:"IBM Plex Mono",monospace}
+  .astat .l{font-size:9px;color:var(--mut);margin-top:2px;text-transform:uppercase;letter-spacing:.05em;font-family:"JetBrains Mono",monospace}
   .afeed{display:flex;flex-direction:column;gap:7px;min-height:52px;margin-top:8px}
   .af{display:flex;align-items:center;gap:9px;background:var(--sfc);border:1px solid var(--bd);border-radius:12px;padding:9px 12px;animation:slidein .4s cubic-bezier(.2,.8,.2,1)}
   @keyframes slidein{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:none}}
   .af .ic{font-size:12px;flex:none}
-  .af .ip{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--ink)}
+  .af .ip{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--ink)}
   .af .afmid{display:flex;flex-direction:column;gap:1px;flex:1;min-width:0}
   .af .afsub{font-size:10.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .af .tag{font-family:"IBM Plex Mono",monospace;font-size:8.5px;text-transform:uppercase;letter-spacing:.05em;padding:2px 7px;border-radius:999px;flex:none}
+  .af .tag{font-family:"JetBrains Mono",monospace;font-size:8.5px;text-transform:uppercase;letter-spacing:.05em;padding:2px 7px;border-radius:999px;flex:none}
   .tag-block{background:rgba(43,182,166,.14);color:var(--teal)}
   .tag-risk{background:rgba(255,176,32,.16);color:var(--warn)}
   .tag-crit{background:rgba(255,90,106,.16);color:var(--crit)}
@@ -207,15 +207,81 @@
   .csbox .r{display:flex;gap:9px;margin-top:16px}
   .csbox .r .btn{flex:1}
   /* incident card — grouped Who / Origin / What sections */
-  .idip{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:700;font-size:19px;letter-spacing:-.01em;word-break:break-all;margin-top:11px;line-height:1.2}
+  .idip{font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:700;font-size:19px;letter-spacing:-.01em;word-break:break-all;margin-top:11px;line-height:1.2}
   .idmeta{font-size:12px;color:var(--mut);margin-top:5px}
   .idsec{padding:12px 0;border-top:1px solid var(--bd);margin-top:2px}
   .idsec:first-of-type{margin-top:12px}
-  .idsh{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:9px;letter-spacing:.11em;text-transform:uppercase;color:var(--teal);margin-bottom:8px}
+  .idsh{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:9px;letter-spacing:.11em;text-transform:uppercase;color:var(--teal);margin-bottom:8px}
   .idkv{display:flex;justify-content:space-between;gap:16px;margin:6px 0;font-size:13.5px;line-height:1.4}
   .idkv .k{color:var(--mut);flex:none}
   .idkv .v{font-weight:600;text-align:right;word-break:break-word}
   .idpara{font-size:13px;line-height:1.55;color:var(--ink);margin-top:2px}
+
+  /* ===== slice 1 look: Obsidian Live + Beacon light + signal graphs ===== */
+  .topbar .brand{font-size:17px;font-weight:600;gap:10px}
+  .topbar .brand .lg{width:34px;height:34px}
+  .topbar .brand .lg svg{width:34px;height:34px}
+  .topbar .bsub{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}
+  .topbar .bwrap{display:flex;align-items:center;gap:10px;min-width:0}
+  .topbar .bwrap .lg{width:34px;height:34px;border-radius:9px;overflow:hidden;flex:none;display:block}
+  .topbar .bwrap .lg svg{width:34px;height:34px;display:block}
+  .topbar .bname{font-weight:600;font-size:17px;letter-spacing:-.01em;line-height:1.2}
+  .livepill{display:flex;align-items:center;gap:7px;padding:7px 11px;border-radius:999px;background:color-mix(in srgb,var(--ok) 10%,transparent);border:1px solid color-mix(in srgb,var(--ok) 28%,transparent);font-size:11.5px;font-weight:500;color:var(--ok);flex:none;cursor:pointer}
+  .livepill .ld{width:7px;height:7px;border-radius:50%;background:var(--ok);animation:lpulse 2s infinite}
+  .livepill.stale{background:color-mix(in srgb,var(--warn) 10%,transparent);border-color:color-mix(in srgb,var(--warn) 30%,transparent);color:var(--warn)}
+  .livepill.stale .ld{background:var(--warn);animation:none}
+  .livepill.down{background:color-mix(in srgb,var(--mut) 12%,transparent);border-color:var(--bd);color:var(--mut)}
+  .livepill.down .ld{background:var(--mut);animation:none}
+  .livepill.stream{background:color-mix(in srgb,var(--gold) 10%,transparent);border-color:color-mix(in srgb,var(--gold) 30%,transparent);color:var(--gold)}
+  .livepill.stream .ld{background:var(--gold)}
+  @keyframes lpulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ok) 55%,transparent)}70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
+  .glow{position:relative;overflow-x:hidden}
+  .glow:before{content:"";position:absolute;left:-60px;right:-60px;top:-40px;height:360px;background:radial-gradient(closest-side,color-mix(in srgb,var(--teal) 13%,transparent),transparent);pointer-events:none;z-index:0}
+  .glow > *{position:relative;z-index:1}
+  .beacon-wrap{display:flex;justify-content:center;padding-top:10px}
+  .beacon{position:relative;width:212px;height:212px;border-radius:50%;background:var(--deep);border:1px solid color-mix(in srgb,var(--teal) 22%,var(--bd));overflow:hidden;box-shadow:0 0 0 6px color-mix(in srgb,var(--teal) 5%,transparent)}
+  .beacon .beam{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,color-mix(in srgb,var(--gold) 42%,transparent),transparent 65deg,transparent 360deg);animation:bspin 8s linear infinite}
+  .beacon .rg{position:absolute;border-radius:50%;border:1px solid color-mix(in srgb,var(--teal) 16%,transparent)}
+  .beacon .rg.r1{inset:34px} .beacon .rg.r2{inset:70px}
+  .beacon .pg{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--teald);animation:bping 3s ease-in-out infinite}
+  .beacon .bc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .beacon .bn{font-size:64px;font-weight:600;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums}
+  .beacon .bl{font-size:11.5px;color:var(--mut);margin-top:4px}
+  .beacon.off .beam{animation:none;opacity:.25;filter:grayscale(1)}
+  .beacon.off .pg{animation:none;opacity:.2}
+  .beacon.alert .beam{background:conic-gradient(from 0deg,color-mix(in srgb,var(--warn) 50%,transparent),transparent 65deg,transparent 360deg)}
+  @keyframes bspin{to{transform:rotate(360deg)}}
+  @keyframes bping{0%,100%{opacity:.25}50%{opacity:.9}}
+  .hstat{text-align:center;padding-top:14px}
+  .hstat h1{margin:0;font-size:22px;font-weight:600;letter-spacing:-.02em}
+  .hstat p{margin:4px 0 0;font-size:13px;color:var(--mut)}
+  .sigs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
+  .sig{background:var(--sfc);border:1px solid var(--bd);border-radius:14px;padding:10px 12px;text-align:left;cursor:pointer;font-family:inherit;color:var(--ink);transition:transform .12s}
+  .sig:active{transform:scale(.97)}
+  .sig .sh{display:flex;justify-content:space-between;align-items:center;gap:6px}
+  .sig .sl{font-size:11.5px;color:var(--mut)}
+  .sig .ss{font-size:11px;color:var(--ok)}
+  .sig .ss.w{color:var(--warn)} .sig .ss.c{color:var(--crit)} .sig .ss.m{color:var(--mut)}
+  .sig .sv{font-size:19px;font-weight:600;margin-top:1px;font-variant-numeric:tabular-nums}
+  .sig svg{display:block;width:100%;height:20px;margin-top:2px}
+  .latest{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--sfc);border:1px solid var(--bd);margin-top:12px;cursor:pointer}
+  .latest .d{width:7px;height:7px;border-radius:50%;flex:none}
+  .latest .t{flex:1;font-size:12.5px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .latest .w{font-family:"JetBrains Mono",monospace;font-size:10.5px;color:var(--mut);flex:none}
+  .hrow{display:flex;align-items:center;gap:12px;padding:13px 14px;border-bottom:1px solid var(--line)}
+  .hrow:last-child{border-bottom:none}
+  .hrow .d{width:9px;height:9px;border-radius:50%;flex:none}
+  .hrow .tx{flex:1;min-width:0}
+  .hrow .tt{font-size:13.5px;font-weight:600}
+  .hrow .st{font-size:11.5px;color:var(--mut);margin-top:1px}
+  .hrow .er{font-family:"JetBrains Mono",monospace;font-size:10.5px;color:var(--crit);margin-top:4px;word-break:break-word}
+  .hrow .tm{font-family:"JetBrains Mono",monospace;font-size:10.5px;color:var(--mut);flex:none}
+  .panel{background:var(--sfc);border:1px solid var(--bd);border-radius:16px;overflow:hidden}
+  .linkrow{display:flex;align-items:center;justify-content:space-between;padding:14px;font-size:13.5px;font-weight:500;cursor:pointer;color:var(--ink)}
+  .miniseg.four button.on{background:var(--sfc);color:var(--ink);box-shadow:inset 0 0 0 1px var(--bd)}
+  :root[data-theme="dark"] .miniseg.four button.on{background:#1b2632}
+  .tabbar{background:color-mix(in srgb,var(--bg) 92%,transparent);border-top:1px solid var(--line)}
+  .tab{font-weight:500;font-size:10.5px;gap:4px}
 
   /* short landscape (e.g. iPhone flipped) — keep the zen home compact so it fits */
   @media (orientation:landscape) and (max-height:540px){
@@ -247,6 +313,7 @@
     /* let the maps use the extra height */
     .amap canvas, .map svg{}
     .tiles{grid-template-columns:repeat(5,1fr)}
+    .sigs{grid-template-columns:repeat(3,minmax(0,1fr))}
     .facts{grid-template-columns:1fr 1fr 1fr}
   }
 </style>
@@ -287,17 +354,17 @@ const MARK = `<svg viewBox="0 0 100 100" aria-hidden="true"><defs>
   <circle cx="50" cy="37" r="14" fill="url(#mglow)" opacity="0.5"/>
   <rect x="36" y="88" width="28" height="6" rx="2"/><path d="M40 90 L45 50 L55 50 L60 90 Z"/><path d="M42 51 L58 51 L56 43 L44 43 Z"/><rect x="44.5" y="31" width="11" height="12" rx="2"/>
   <path d="M42.5 31 L57.5 31 L50 21 Z" fill="#0b6a62"/><rect x="49" y="15" width="2" height="7" rx="1"/><circle cx="50" cy="37" r="6.5" fill="#fff8e8"/></g></g></svg>`;
-// Shared topbar: brand + "monitoring <tenant>" subline + optional gear.
-function topbar(title, gear){
-  const t=tenantName();
-  const sub = t?`<div class="tenant"><span class="dot">●</span> Monitoring <b>${esc(t)}</b></div>`:"";
-  return `<div class="topbar"><div class="brandwrap"><div class="brand"><span class="lg">${MARK}</span> ${title}</div>${sub}</div>`
-    + (gear===false?"":`<div class="gear" data-nav="settings">⚙</div>`) + `</div>`;
+// Shared topbar: Lightburst mark + title + small caps subline, live heartbeat pill on the right.
+function topbar(title, sub){
+  const t = (sub!==undefined && sub!==false && sub!==null) ? sub : tenantName();
+  const subHtml = t ? `<div class="bsub">${esc(t)}</div>` : "";
+  return `<div class="topbar"><div class="bwrap"><span class="lg">${MARK}</span><div style="min-width:0"><div class="bname">${esc(title)}</div>${subHtml}</div></div>`
+    + `<div class="livepill" id="livePill" data-nav="health" title="Watcher health"><span class="ld"></span><span id="liveTxt">${esc(liveLabel().txt)}</span></div></div>`;
 }
 
 // ---------- theme (light / dark / system) ----------
 const THEME_KEY = "wt_theme";
-let theme = (function(){ try{ return localStorage.getItem(THEME_KEY) || "system"; }catch(_){ return "system"; } })();
+let theme = (function(){ try{ return localStorage.getItem(THEME_KEY) || "dark"; }catch(_){ return "dark"; } })();
 function applyTheme(t){
   const r = document.documentElement;
   if (t === "dark" || t === "light") r.setAttribute("data-theme", t);
@@ -305,7 +372,7 @@ function applyTheme(t){
 }
 applyTheme(theme);
 
-let state = { screen:"home", detail:null, filter:null, alerts:[], loading:false, pushOn:false };
+let state = { screen:"home", detail:null, filter:null, alerts:[], loading:false, pushOn:false, health:null, healthAt:0, healthErr:false, atk:null, atkAt:0 };
 
 // ---------- helpers ----------
 function api(path){ return `/api/${path}`; }
@@ -326,7 +393,8 @@ async function fetchAlerts(silent){
     const data = await res.json();
     state.alerts = data.alerts||[];
   }catch(e){ if(!silent) toast("Couldn't reach the API — try again"); }
-  state.loading=false; render();
+  state.loading=false;
+  if(silent) renderIfChanged(); else { _sig=""; render(); }
 }
 
 async function ack(a, kind){
@@ -380,41 +448,152 @@ async function checkPush(){
 }
 
 // ---------- views ----------
+// ---------- live heartbeat (slice 1) ----------
+// The watchers record a heartbeat every minute. The pill shows how long ago the
+// newest good check was; it turns amber when a watcher is behind and gray when
+// the backend can't be reached, so "All quiet" never shows over a dead backend.
+const STALE_SEC = 180;
+function watcherState(w){
+  if(!w.lastOkUtc) return "never";
+  const age=(Date.now()-Date.parse(w.lastOkUtc))/1000;
+  if(w.lastErrorUtc && Date.parse(w.lastErrorUtc)>Date.parse(w.lastOkUtc)) return age>STALE_SEC?"down":"error";
+  return age>STALE_SEC?"stale":"ok";
+}
+function healthSummary(){
+  const h=state.health;
+  if(!h || !h.watchers) return { level: state.healthErr?"down":"unknown", newestOk:null, bad:[] };
+  let newest=0; const bad=[];
+  for(const w of h.watchers){ const st=watcherState(w); if(w.lastOkUtc) newest=Math.max(newest,Date.parse(w.lastOkUtc)); if(st!=="ok") bad.push(w); }
+  const dataAge=(Date.now()-state.healthAt)/1000;
+  let level = bad.length? "stale" : "ok";
+  if(state.healthErr && dataAge>STALE_SEC) level="down";
+  if(!newest) level = state.healthErr?"down":"stale";
+  return { level, newestOk: newest||null, bad };
+}
+function ago(sec){ sec=Math.max(0,Math.round(sec)); if(sec<60) return sec+"s"; const m=Math.round(sec/60); if(m<60) return m+"m"; const h=Math.round(m/60); if(h<48) return h+"h"; return Math.round(h/24)+"d"; }
+function liveLabel(){
+  const hs=healthSummary();
+  if(hs.level==="unknown") return { cls:"", txt:"Live" };
+  if(hs.level==="down") return { cls:"down", txt:"Offline" };
+  const age = hs.newestOk ? (Date.now()-hs.newestOk)/1000 : null;
+  if(hs.level==="stale") return { cls:"stale", txt: hs.bad.length===1 ? "1 watcher behind" : hs.bad.length+" behind" };
+  return { cls:"", txt:"Live · "+(age==null?"…":ago(age)) };
+}
+function tickLive(){
+  const pill=$("livePill"), tx=$("liveTxt"); if(!pill||!tx) return;
+  if(state.screen==="attacks"){ pill.className="livepill stream"; tx.textContent="Streaming"; return; }
+  const l=liveLabel(); pill.className="livepill "+l.cls; tx.textContent=l.txt;
+  const hs=healthSummary(); const sub=$("homeSub"); if(sub) sub.textContent=homeSubline(hs);
+}
+function homeSubline(hs){
+  const total = state.health&&state.health.watchers? state.health.watchers.length : 5;
+  if(hs.level==="down") return "Can't reach the watchers right now";
+  if(hs.level==="unknown") return "Checking the watchers…";
+  const healthy = total - hs.bad.length;
+  const latest = state.alerts[0] && state.alerts[0].createdUtc ? " · last alert "+ago((Date.now()-Date.parse(state.alerts[0].createdUtc))/1000)+" ago" : "";
+  return (hs.bad.length? healthy+" of "+total+" watchers healthy" : total+" watchers healthy") + latest;
+}
+
+// 24 hourly buckets for a sparkline.
+function hourly(times){
+  const b=new Array(24).fill(0), now=Date.now();
+  for(const t of times){ const h=Math.floor((now-t)/3600000); if(h>=0&&h<24) b[23-h]++; }
+  return b;
+}
+function spark(b, color){
+  const mx=Math.max(1,...b), n=b.length, pts=b.map((v,i)=>`${(i/(n-1)*140).toFixed(1)},${(17-(v/mx)*14).toFixed(1)}`).join(" ");
+  return `<svg viewBox="0 0 140 20" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
+}
+
 function homeView(){
   const openAlerts = state.alerts.filter(open);
   const needs = openAlerts.filter(a=>a.severity==="critical"||a.severity==="warning").length;
+  const hasCrit = openAlerts.some(a=>a.severity==="critical");
+  const hs = healthSummary();
+  const off = hs.level==="down";
   const quiet = needs===0;
-  const ringColor = quiet? "var(--ok)":"var(--warn)";
-  const circ = 2*Math.PI*84;
-  const frac = quiet?1:Math.max(.28,1-needs*0.16);
-  const off = circ*(1-frac);
-  const cats=[["admin","Admin changes"],["signin","Sign-in flags"],["risk","Risky users"],["defender","Defender"],["tamper","Tenant changes"]];
-  const tiles = cats.map(([k,l])=>{
-    const c = openAlerts.filter(a=>a.category===k).length;
-    const crit = openAlerts.some(a=>a.category===k&&a.severity==="critical");
-    return `<button class="tile" data-tile="${k}"><div class="n ${crit?'c-crit':(c>0?'c-warn':'')}">${c}</div><div class="l">${l}</div></button>`;
+  const head = off ? "Watchers unreachable" : (quiet ? "All quiet" : (needs===1 ? "One thing to check" : needs+" things to check"));
+  const numCls = quiet ? "" : (hasCrit ? "c-crit" : "c-warn");
+  const pings = [[40,58,0],[160,44,1],[172,150,2],[52,160,1.5]].map(([l,t,d])=>`<span class="pg" style="left:${l}px;top:${t}px;animation-delay:${d}s"></span>`).join("");
+
+  const day = Date.now()-864e5;
+  const cards = [
+    ["signin","Sign-ins",   "geo"],
+    ["attacks","Blocked attacks", "attacks"],
+    ["tamper","Tenant changes", "alerts"],
+    ["defender","Defender", "alerts"],
+    ["risk","Risky users", "alerts"],
+    ["admin","Admin roles", "alerts"],
+  ].map(([k,label,go])=>{
+    if(k==="attacks"){
+      const a=state.atk;
+      const v = a ? a.total.toLocaleString() : "—";
+      const b = a ? a.buckets : new Array(24).fill(0);
+      return `<button class="sig" data-go="attacks"><div class="sh"><span class="sl">${label}</span><span class="ss m">silent</span></div><div class="sv">${v}</div>${spark(b,"var(--gold)")}</button>`;
+    }
+    const mine = state.alerts.filter(a=>a.category===k);
+    const recent = mine.filter(a=>a.createdUtc && Date.parse(a.createdUtc)>day);
+    const op = mine.filter(open);
+    const crit = op.some(a=>a.severity==="critical");
+    const status = op.length ? `<span class="ss ${crit?'c':'w'}">${op.length} open</span>` : `<span class="ss">ok</span>`;
+    let v;
+    if(k==="defender") v = recent.length? recent.length+" new" : "Clear";
+    else if(k==="admin") v = recent.length? recent.length+" changes" : "No change";
+    else if(k==="signin") v = recent.length+" flagged";
+    else v = String(recent.length);
+    const color = op.length ? (crit?"var(--crit)":"var(--warn)") : (k==="tamper"?"var(--warn)":"var(--teal)");
+    const b = hourly(recent.map(a=>Date.parse(a.createdUtc)));
+    return `<button class="sig" data-go="${go}" data-cat="${k}"><div class="sh"><span class="sl">${label}</span>${status}</div><div class="sv">${v}</div>${spark(b,color)}</button>`;
   }).join("");
-  const latest = openAlerts[0];
-  const latestHtml = latest
-    ? `<div class="lbl">Latest</div>${alertRow(latest)}`
-    : "";
+
+  // one-line latest: newest alert, else newest blocked attempt
+  let latest="";
+  const la = state.alerts[0];
+  if(la && la.createdUtc){
+    latest = `<div class="latest" data-alert="${esc(la.rowKey)}"><span class="d bg-${sevClass(la.severity)}"></span><span class="t">${esc(la.title)}${la.actor?' · '+esc(la.actor):''}</span><span class="w">${ago((Date.now()-Date.parse(la.createdUtc))/1000)}</span></div>`;
+  } else if(state.atk && state.atk.latest){
+    const p=state.atk.latest; const loc=[p.city,p.country].filter(Boolean).join(", ")||"unknown";
+    latest = `<div class="latest" data-go="attacks"><span class="d" style="background:var(--gold)"></span><span class="t">Blocked try from ${esc(loc)}</span><span class="w">${ago((Date.now()-Date.parse(p.t))/1000)}</span></div>`;
+  }
+
   const pushHtml = state.pushOn ? "" :
     `<div class="pushcard"><div class="tx"><div class="tt">Turn on alerts</div><div class="ss">Get a push the moment something trips.</div></div><button class="btn solid small" id="pushBtn">Enable</button></div>`;
+
   return `
     ${topbar("Watchtower")}
-    <div class="view">
-      <div class="zen"><div class="ring">
-        <svg viewBox="0 0 210 210"><circle cx="105" cy="105" r="84" fill="none" stroke="var(--bd)" stroke-width="9"/>
-          <circle cx="105" cy="105" r="84" fill="none" stroke="${ringColor}" stroke-width="9" stroke-linecap="round"
-            stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${circ.toFixed(1)}" transform="rotate(-90 105 105)"
-            style="transition:stroke-dashoffset 1s cubic-bezier(.2,.7,.2,1)" data-ring="${off.toFixed(1)}"/></svg>
-        <div style="text-align:center"><div class="num ${quiet?'c-ok':''}">${needs}</div><div class="cap">${quiet?'all clear':'need you'}</div></div>
-      </div>
-      <div class="head">${quiet?'All quiet':(needs===1?'One thing to check':needs+' things to check')}</div>
-      <div class="said">${quiet?'Nothing open needs your attention right now.':'Tap a tile or an alert to dig in.'}</div></div>
+    <div class="view glow">
+      <div class="beacon-wrap"><div class="beacon ${off?'off':''} ${quiet?'':'alert'}">
+        <div class="beam"></div><div class="rg r1"></div><div class="rg r2"></div>${pings}
+        <div class="bc"><span class="bn ${numCls}">${needs}</span><span class="bl">${needs===1?'open incident':'open incidents'}</span></div>
+      </div></div>
+      <div class="hstat"><h1>${head}</h1><p id="homeSub">${esc(homeSubline(hs))}</p></div>
       ${pushHtml}
-      <div class="tiles">${tiles}</div>
-      ${latestHtml}
+      <div class="sigs">${cards}</div>
+      ${latest}
+    </div>`;
+}
+
+function healthView(){
+  const h=state.health;
+  const rows = (h&&h.watchers? h.watchers : []).map(w=>{
+    const st=watcherState(w);
+    const dot = st==="ok"?"var(--ok)":(st==="never"?"var(--mut)":(st==="error"?"var(--warn)":"var(--crit)"));
+    const okAge = w.lastOkUtc ? ago((Date.now()-Date.parse(w.lastOkUtc))/1000)+" ago" : "not yet";
+    const word = st==="ok"?"Healthy":st==="never"?"Waiting for first check":st==="error"?"Last check failed":"Behind";
+    const err = (w.lastError && st!=="ok") ? `<div class="er">${esc(w.lastError)}</div>` : "";
+    return `<div class="hrow"><span class="d" style="background:${dot}"></span><div class="tx"><div class="tt">${esc(w.label||w.name)}</div><div class="st">${word} · last good check ${okAge}${w.lastChecked?' · read '+w.lastChecked+' events':''}</div>${err}</div></div>`;
+  }).join("");
+  const body = rows || (state.healthErr
+    ? `<div class="empty">Can't reach the health check right now.</div>`
+    : `<div class="spinner"></div>`);
+  return `
+    ${topbar("Health")}
+    <div class="view">
+      <div class="lbl">Watchers · check every minute</div>
+      <div class="panel">${body}</div>
+      <div class="fhint" style="margin:10px 2px 0">If a watcher stops for 10 minutes, Watchtower sends you a push. If the whole backend is down, this screen and the pill at the top turn gray.</div>
+      <div class="lbl">App</div>
+      <div class="panel"><div class="linkrow" data-nav="settings"><span>Settings</span><span style="color:var(--mut)">›</span></div></div>
     </div>`;
 }
 
@@ -624,7 +803,7 @@ function detailView(){
 function settingsView(){
   return `
     <div class="view">
-      <div class="dhead"><div class="back" data-back="1">‹</div><div class="brand" style="font-size:16px">Settings</div></div>
+      <div class="dhead"><div class="back" data-back="health">‹</div><div class="brand" style="font-size:16px">Settings</div></div>
       <label class="flabel">Signed in as</label>
       <div class="field" style="opacity:.85">${esc(rt.me||'—')}</div>
       <label class="flabel">Appearance</label>
@@ -644,11 +823,10 @@ function settingsView(){
 function attacksView(){
   const live=ATK.mode==='live';
   return `
-    ${topbar("Attacks")}
+    ${topbar("Attacks","Blocked · not alerted")}
     <div class="view">
       <div class="actrls">
-        <div class="miniseg ${live?'disabled':''}" id="atkWin"><button data-w="24h" class="${ATK.win==='24h'?'on':''}">24h</button><button data-w="7d" class="${ATK.win==='7d'?'on':''}">7d</button><button data-w="30d" class="${ATK.win==='30d'?'on':''}">30d</button></div>
-        <div class="miniseg mode" id="atkMode"><button data-m="live" class="${live?'on':''}">● Live</button><button data-m="replay" class="${ATK.mode==='replay'?'on':''}">Replay</button></div>
+        <div class="miniseg four" id="atkSeg"><button data-k="live" class="${live?'on':''}">Live</button><button data-k="24h" class="${!live&&ATK.win==='24h'?'on':''}">24h</button><button data-k="7d" class="${!live&&ATK.win==='7d'?'on':''}">7d</button><button data-k="30d" class="${!live&&ATK.win==='30d'?'on':''}">30d</button></div>
       </div>
       <div class="amap"><canvas id="atkMap"></canvas>
         <div class="cap" id="atkCap">${live?'Live · streaming':'Replay · '+ATK.win}</div>
@@ -682,7 +860,7 @@ const ATK = {
   py(lat){ return ((90-lat)-Y_TOP)/(Y_BOT-Y_TOP)*this.H; },
   ipKey(ip){ return ip && ip.indexOf(":")>=0 ? ip.split(":").slice(0,4).join(":") : (ip||""); },
   winKey(){ return this.mode==="live" ? "24h" : this.win; },
-  buildDot(){ const oc=document.createElement("canvas"); oc.width=this.W*this.dpr; oc.height=this.H*this.dpr; const x=oc.getContext("2d"); x.scale(this.dpr,this.dpr); x.fillStyle="rgba(43,182,166,.42)"; for(const p of this.dotsArr){ const px=p[0]/360*this.W, py=(p[1]-Y_TOP)/(Y_BOT-Y_TOP)*this.H; x.fillRect(px-0.5,py-0.5,1.05,1.05);} this.dot=oc; },
+  buildDot(){ const oc=document.createElement("canvas"); oc.width=this.W*this.dpr; oc.height=this.H*this.dpr; const x=oc.getContext("2d"); x.scale(this.dpr,this.dpr); x.fillStyle=(document.documentElement.getAttribute("data-theme")==="light")?"rgba(13,143,134,.38)":"rgba(43,192,180,.30)"; for(const p of this.dotsArr){ const px=p[0]/360*this.W, py=(p[1]-Y_TOP)/(Y_BOT-Y_TOP)*this.H; x.beginPath(); x.arc(px,py,0.75,0,7); x.fill();} this.dot=oc; },
   size(){ const r=this.mapC.parentElement.getBoundingClientRect(); this.W=r.width; this.mapC.style.height=Math.round(this.W*(Y_B_H())/360)+"px"; const rr=this.mapC.getBoundingClientRect(); this.H=rr.height; this.mapC.width=this.W*this.dpr; this.mapC.height=this.H*this.dpr; this.mapX.setTransform(this.dpr,0,0,this.dpr,0,0); this.buildDot(); this.buildTrailLayer(); },
   // Persistent "trail" layer — completed Live arcs are painted here once and kept,
   // so the lines accumulate while the tab is open (rebuilt empty on re-entry/resize).
@@ -701,8 +879,7 @@ const ATK = {
     this.mapC=$("atkMap"); if(!this.mapC) return; this.mapX=this.mapC.getContext("2d");
     this.trackC=$("atkTrack"); this.trackX=this.trackC?this.trackC.getContext("2d"):null;
     this.size(); this.arcs=[]; this.pendingNew=[]; this.last=0;
-    const ws=$("atkWin"); if(ws){ ws.classList.toggle("disabled",this.mode==="live"); ws.onclick=(e)=>{const b=e.target.closest("button"); if(b) this.setWin(b.dataset.w);}; }
-    $("atkMode").onclick=(e)=>{const b=e.target.closest("button"); if(b) this.setMode(b.dataset.m);};
+    const sg=$("atkSeg"); if(sg){ sg.onclick=(e)=>{const b=e.target.closest("button"); if(b) this.pick(b.dataset.k);}; }
     const hb=$("atkHideMine"); if(hb){ hb.onclick=()=>this.toggleHide(); }
     const pl=$("atkPlay"); if(pl) pl.onclick=()=>{ this.playing=!this.playing; pl.textContent=this.playing?'⏸':'▶'; };
     if(this.trackC){ this.sizeTrack();
@@ -715,6 +892,9 @@ const ATK = {
     if(this.mode==="live") this.startPoll();
     this.raf=requestAnimationFrame((t)=>this.frame(t));
   },
+
+  pick(k){ if(k==="live"){ this.setMode("live"); } else if(this.mode==="live"){ this.win=k; this.setMode("replay"); } else { this.setWin(k); } this.markSeg(); },
+  markSeg(){ const cur=this.mode==="live"?"live":this.win; document.querySelectorAll("#atkSeg button").forEach(b=>b.classList.toggle("on",b.dataset.k===cur)); },
 
   startPoll(){ this.stopPoll(); this.poll=setInterval(()=>{ if(this.mode==="live" && state.screen==="attacks" && !document.hidden) this.livePoll(); }, 30000); },
   stopPoll(){ if(this.poll){ clearInterval(this.poll); this.poll=null; } },
@@ -784,7 +964,7 @@ const ATK = {
 
   fireArc(p){ if(typeof p.lat!=="number"||typeof p.lon!=="number") return; const x1=this.px(p.lon), y1=this.py(p.lat), x2=this.px(HOME.lon), y2=this.py(HOME.lat);
     const mx=(x1+x2)/2,my=(y1+y2)/2,dx=x2-x1,dy=y2-y1, cx=mx-dy*0.3, cy=my+dx*0.3;
-    const c = p.sev==="crit"?css2("--crit"):p.sev==="risk"?css2("--warn"):css2("--teal");
+    const c = p.sev==="crit"?css2("--crit"):p.sev==="risk"?css2("--warn"):css2("--gold");
     this.arcs.push({x1,y1,cx,cy,x2,y2,t0:performance.now(),dur:1600+Math.random()*600,c}); },
   fmtCST(ms){ if(!ms) return ""; try{ return new Date(ms).toLocaleString("en-US",{timeZone:"America/Chicago",month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"}); }catch(e){ return ""; } },
   addFeed(p){ const feed=$("atkFeed"); if(!feed) return; const cls=p.sev==="crit"?"tag-crit":p.sev==="risk"?"tag-risk":"tag-block"; const tag=p.sev==="crit"?"malicious":p.sev==="risk"?"risky":"blocked"; const c=p.sev==="crit"?"var(--crit)":p.sev==="risk"?"var(--warn)":"var(--teal)";
@@ -866,16 +1046,20 @@ function confirmSheet(title, body, yesLabel, onYes){
 function tabs(){
   if((state.screen==="detail"||state.screen==="settings"||state.screen==="connect") && window.innerWidth<900) return "";
   const openCount = state.alerts.filter(open).length;
+  const hs = healthSummary();
   const ic={
-    home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
-    geo:'<path d="M12 21s-7-6.5-7-11a7 7 0 0114 0c0 4.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
-    attacks:'<circle cx="12" cy="12" r="8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/>',
-    alerts:'<path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.5 21a2 2 0 01-3 0"/>'
+    home:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
+    alerts:'<path d="M4 6h16M4 12h16M4 18h10"/>',
+    attacks:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+    health:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>'
   };
-  const t=(k,l)=>`<div class="tab ${state.screen===k?'on':''}" data-nav="${k}">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ic[k]}</svg>
-    <span>${l}</span>${k==='alerts'&&openCount?`<span class="cnt">${openCount}</span>`:''}</div>`;
-  return `<div class="tabbar">${t("home","Home")}${t("geo","Sign-ins")}${t("attacks","Attacks")}${t("alerts","Alerts")}</div>`;
+  const on=(k)=> state.screen===k || (k==="home"&&state.screen==="geo") || (k==="health"&&state.screen==="settings");
+  const badge=(k)=> (k==="alerts"&&openCount)?`<span class="cnt">${openCount}</span>`
+    : (k==="health"&&(hs.level==="stale"||hs.level==="down"))?`<span class="cnt" style="background:var(--warn)">!</span>`:"";
+  const t=(k,l)=>`<div class="tab ${on(k)?'on':''}" data-nav="${k}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ic[k]}</svg>
+    <span>${l}</span>${badge(k)}</div>`;
+  return `<div class="tabbar">${t("home","Home")}${t("alerts","Alerts")}${t("attacks","Attacks")}${t("health","Health")}</div>`;
 }
 
 function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
@@ -884,18 +1068,20 @@ function render(){
   // leaving the attacks tab? stop its animation loop + polling.
   if(state.screen!=="attacks"){ if(ATK.raf){ cancelAnimationFrame(ATK.raf); ATK.raf=null; } ATK.stopPoll(); }
   let body;
-  if(state.loading && state.screen==="home") body=topbar("Watchtower", false)+`<div class="spinner"></div>`;
+  if(state.loading && state.screen==="home") body=topbar("Watchtower")+`<div class="spinner"></div>`;
   else if(state.screen==="home") body=homeView();
   else if(state.screen==="alerts") body=alertsView();
   else if(state.screen==="geo") body=geoView();
   else if(state.screen==="attacks") body=attacksView();
   else if(state.screen==="detail") body=detailView();
   else if(state.screen==="settings") body=settingsView();
+  else if(state.screen==="health") body=healthView();
   app.innerHTML = body + tabs();
   // animate ring
   const ring=app.querySelector("[data-ring]");
   if(ring) requestAnimationFrame(()=>requestAnimationFrame(()=>ring.setAttribute("stroke-dashoffset",ring.getAttribute("data-ring"))));
   wire();
+  tickLive();
   if(state.screen==="attacks") ATK.init();
 }
 
@@ -904,7 +1090,8 @@ function wire(){
   app.querySelectorAll("[data-tile]").forEach(el=>el.onclick=()=>{ state.screen="alerts"; state.filter=el.getAttribute("data-tile"); render(); });
   app.querySelectorAll("[data-filter]").forEach(el=>el.onclick=()=>{ state.filter=el.getAttribute("data-filter")||null; render(); });
   app.querySelectorAll("[data-alert]").forEach(el=>el.onclick=()=>{ state.detail=el.getAttribute("data-alert"); state.screen="detail"; render(); });
-  app.querySelectorAll("[data-back]").forEach(el=>el.onclick=()=>{ state.screen="home"; render(); });
+  app.querySelectorAll("[data-back]").forEach(el=>el.onclick=()=>{ const t=el.getAttribute("data-back"); state.screen=(t&&t!=="1")?t:"home"; render(); });
+  app.querySelectorAll("[data-go]").forEach(el=>el.onclick=()=>{ const g=el.getAttribute("data-go"); state.screen=g; state.filter=(g==="alerts")?(el.getAttribute("data-cat")||null):null; render(); });
   app.querySelectorAll("[data-ack]").forEach(el=>el.onclick=()=>{ const a=state.alerts.find(x=>x.rowKey===state.detail); if(a) ack(a, el.getAttribute("data-ack")); });
   const pb=$("pushBtn"); if(pb) pb.onclick=enablePush;
   const tp=$("testPush"); if(tp) tp.onclick=enablePush;
@@ -918,14 +1105,47 @@ function wire(){
 // ---------- boot ----------
 if("serviceWorker" in navigator){ navigator.serviceWorker.register("/sw.js").catch(()=>{}); }
 render();
-loadConfig().then(()=>{ checkPush().then(()=>{ fetchAlerts(); }); });
+loadConfig().then(()=>{ checkPush().then(()=>{ fetchAlerts(); fetchHealth(); fetchAtkSummary(); }); });
 
-// Keep the dashboard fresh: refetch when the app opens/regains focus (e.g. tapping
-// a push), and quietly every 60s while it's in the foreground.
-// (the Attacks tab manages its own data + animation; don't re-render over it)
-document.addEventListener("visibilitychange", ()=>{ if(!document.hidden && state.screen!=="attacks") fetchAlerts(true); });
-window.addEventListener("focus", ()=>{ if(state.screen!=="attacks") fetchAlerts(true); });
-setInterval(()=>{ if(!document.hidden && state.screen!=="attacks") fetchAlerts(true); }, 60000);
+async function fetchHealth(){
+  try{
+    const r=await fetch(api("health"),{cache:"no-store"});
+    if(!r.ok) throw new Error("API "+r.status);
+    state.health=await r.json(); state.healthAt=Date.now(); state.healthErr=false;
+  }catch(e){ state.healthErr=true; }
+  tickLive();
+  if(state.screen==="health") render();
+}
+// Home's "Blocked attacks" card: 24h total + hourly sparkline (same data as the Attacks map).
+async function fetchAtkSummary(){
+  try{
+    let url=api("attacks?window=24h");
+    try{ const mine=JSON.parse(localStorage.getItem("wt_atk_mine")||"[]"); if(localStorage.getItem("wt_atk_hide")==="1" && mine.length) url+="&exclude="+encodeURIComponent(mine.join(",")); }catch(_){}
+    const r=await fetch(url); const d=await r.json(); if(!d||!d.ok) return;
+    const pts=d.points||[];
+    const times=pts.map(p=>Date.parse(p.t)).filter(Boolean);
+    let latest=null; for(const p of pts){ if(!latest || p.t>latest.t) latest=p; }
+    state.atk={ total:d.total||0, buckets:hourly(times), latest };
+    state.atkAt=Date.now();
+    if(state.screen==="home") renderIfChanged(true);
+  }catch(_){}
+}
+// Re-render only when something visible changed, so the beacon's sweep doesn't jump.
+let _sig="";
+function renderIfChanged(force){
+  if(state.screen==="attacks"||state.screen==="detail"||state.screen==="settings") { tickLive(); return; }
+  const sig=JSON.stringify([state.screen,state.alerts.map(a=>a.rowKey+a.state),state.atk&&state.atk.total,healthSummary().level,state.pushOn]);
+  if(force || sig!==_sig){ _sig=sig; render(); } else tickLive();
+}
+
+// Keep it live while the app is open: heartbeat every 15s, alerts every 20s,
+// blocked-attack totals every 5 minutes. The pill ticks every second.
+document.addEventListener("visibilitychange", ()=>{ if(!document.hidden){ fetchHealth(); if(state.screen!=="attacks") fetchAlerts(true); } });
+window.addEventListener("focus", ()=>{ fetchHealth(); if(state.screen!=="attacks") fetchAlerts(true); });
+setInterval(()=>{ if(!document.hidden) fetchHealth(); }, 15000);
+setInterval(()=>{ if(!document.hidden && state.screen!=="attacks") fetchAlerts(true); }, 20000);
+setInterval(()=>{ if(!document.hidden && (state.screen==="home")) fetchAtkSummary(); }, 300000);
+setInterval(tickLive, 1000);
 
 // Re-fit the attack map on rotate/resize (e.g. flipping the iPad).
 window.addEventListener("resize", ()=>{
