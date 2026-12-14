@@ -131,6 +131,16 @@
   .plain .pf b{font-weight:500;color:var(--ink);word-break:break-word}
   .plain .pm{margin-top:12px;font-size:13px;line-height:1.55;color:var(--ink)}
   .plain .pm em{font-style:normal;color:var(--teal);font-weight:600}
+  /* files touched (Defender alerts) */
+  .files{border:1px solid var(--bd);border-radius:16px;padding:14px 15px;margin:12px 0 4px;background:var(--sfc)}
+  .files .ph{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);margin-bottom:8px}
+  .files .fs{font-size:13.5px;line-height:1.5;color:var(--ink)}
+  .files .fg{margin-top:12px;font-size:11px;color:var(--mut);word-break:break-all}
+  .files .fr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:7px 0;border-top:1px solid var(--bd);font-size:13px}
+  .files .fr b{font-weight:500;word-break:break-word}
+  .files .fr span{color:var(--mut);font-size:11.5px;white-space:nowrap}
+  .files .fr i{grid-column:1/-1;font-style:normal;color:var(--mut);font-size:11px}
+  .files .more{margin-top:10px;background:none;border:1px solid var(--bd);color:var(--ink);border-radius:10px;padding:8px 12px;font:500 12.5px Inter,sans-serif;cursor:pointer}
   .actbar{display:flex;gap:9px;margin-top:18px}
 
   .empty{text-align:center;color:var(--mut);padding:40px 20px}
@@ -902,6 +912,57 @@ function plainEnglish(a){
   </div>`;
 }
 
+// ---------- files touched (Defender alerts, loaded when you open one) ----------
+state.files = state.files || {};
+async function loadFiles(a){
+  const k=a.rowKey; if(state.files[k]) return;
+  state.files[k]={loading:true};
+  try{
+    const r=await fetch(api(`alert-files?pk=${encodeURIComponent(a.partitionKey||a.category)}&rk=${encodeURIComponent(k)}`),{cache:"no-store"});
+    state.files[k]= r.ok ? await r.json() : {ok:false,error:"API "+r.status};
+  }catch(e){ state.files[k]={ok:false,error:e.message}; }
+  if(state.screen==="detail" && state.detail===k) render();
+}
+const FILE_VERB={FileDownloaded:"Downloaded",FileDownloadedFromBrowser:"Downloaded",FileSyncDownloadedFull:"Synced to a device",FileSyncDownloadedPartial:"Synced to a device",FileAccessed:"Opened",FileAccessedExtended:"Opened",FileCopied:"Copied"};
+function ctTime(iso,withDay){ try{ return new Date(iso).toLocaleString("en-US",Object.assign({timeZone:"America/Chicago",hour:"numeric",minute:"2-digit"},withDay?{month:"short",day:"numeric"}:{})); }catch(_){ return ""; } }
+function siteName(u){ try{ const p=new URL(u).pathname.split("/").filter(Boolean); return p.length>=2 ? p[1] : new URL(u).hostname.split(".")[0]; }catch(_){ return u||""; } }
+function filesSection(a){
+  if(a.category!=="defender") return "";
+  const f=state.files[a.rowKey];
+  if(!f){ loadFiles(a); }
+  const head=`<div class="ph">Files touched</div>`;
+  if(!f || f.loading) return `<div class="files">${head}<div class="fs" style="color:var(--mut)">Looking up the files…</div></div>`;
+  if(f.tooOld) return `<div class="files">${head}<div class="fs">Microsoft keeps file activity for 30 days, and this alert is older than that, so the file list is no longer available.</div></div>`;
+  if(f.needsPermission && !(f.evidence||[]).length) return `<div class="files">${head}<div class="fs">Watchtower needs one more read-only Microsoft permission (threat hunting) before it can list the files. Ask me to set it up.</div></div>`;
+  if(f.ok===false) return `<div class="files">${head}<div class="fs">Couldn't load the file list just now. Open the alert again in a minute.</div></div>`;
+  const rows=(f.files||[]);
+  const ev=(f.evidence||[]);
+  if(!rows.length && !ev.length) return `<div class="files">${head}<div class="fs">No file activity by ${esc(f.user||"this user")} turned up between ${esc(ctTime(f.window&&f.window.from,true))} and ${esc(ctTime(f.window&&f.window.to))} Central.</div></div>`;
+  let sum="";
+  if(rows.length){
+    const files=new Set(rows.map(r=>(r.site||"")+(r.folder||"")+"/"+r.file));
+    const places=new Set(rows.map(r=>(r.site||"")+(r.folder||"")));
+    const dl=rows.filter(r=>/Download|Sync/.test(r.action)).length;
+    sum=`${esc(f.user)} touched ${files.size} file${files.size===1?"":"s"} in ${places.size} place${places.size===1?"":"s"} between ${esc(ctTime(rows[0].t,true))} and ${esc(ctTime(rows[rows.length-1].t))} Central${dl?`, ${dl} of them downloads or syncs to a device`:""}.${f.capped?" Showing the first 500.":""}`;
+  } else {
+    sum=`Defender listed ${ev.length} file${ev.length===1?"":"s"} as evidence for this alert.`;
+  }
+  const showAll=state.filesAll===a.rowKey;
+  const groups={};
+  for(const r of rows){ const g=[siteName(r.site), r.folder].filter(Boolean).join(" / ")||r.app||"Other"; (groups[g]=groups[g]||[]).push(r); }
+  let shown=0, html="";
+  for(const [g,list] of Object.entries(groups)){
+    if(!showAll && shown>=25) break;
+    html+=`<div class="fg">${esc(g)}</div>`;
+    for(const r of list){ if(!showAll && shown>=25) break; shown++;
+      html+=`<div class="fr"><b>${esc(r.file||"(no name)")}</b><span>${esc(ctTime(r.t))}</span><i>${esc(FILE_VERB[r.action]||r.action)}${r.ip?` from ${esc(r.ip)}`:""}</i></div>`; }
+  }
+  if(!rows.length) html=ev.map(e=>`<div class="fr"><b>${esc(e.file)}</b><span></span><i>${esc(e.folder)}</i></div>`).join("");
+  const more = rows.length>shown ? `<button class="more" data-files-all="1">Show all ${rows.length}</button>` : "";
+  const perm = f.needsPermission ? `<div class="fs" style="margin-top:10px;color:var(--mut)">For the full file list, Watchtower needs one more read-only Microsoft permission (threat hunting).</div>` : "";
+  return `<div class="files">${head}<div class="fs">${sum}</div>${html}${more}${perm}</div>`;
+}
+
 function detailView(){
   const a=state.alerts.find(x=>x.rowKey===state.detail);
   if(!a) return homeView();
@@ -974,6 +1035,7 @@ function detailView(){
       <div class="dtitle">${esc(a.title)}</div>
       <div class="dmeta">${esc(a.source||'')} · ${a.createdUtc?timeAgo(a.createdUtc)+' ago':''}</div>
       ${plainEnglish(a)}
+      ${filesSection(a)}
       ${secs}${paraSec}
       ${open(a)?`<div class="actbar"><button class="btn danger" data-ack="ack">Acknowledge</button><button class="btn ghost" data-ack="safe">Mark safe</button></div>`
         :`<div class="empty" style="padding:22px">Handled — marked ${a.state}.</div>`}
@@ -1272,6 +1334,7 @@ function wire(){
   app.querySelectorAll("[data-alert]").forEach(el=>el.onclick=()=>{ state.detail=el.getAttribute("data-alert"); state.screen="detail"; render(); });
   app.querySelectorAll("[data-back]").forEach(el=>el.onclick=()=>{ const t=el.getAttribute("data-back"); state.screen=(t&&t!=="1")?t:"home"; render(); });
   app.querySelectorAll("[data-go]").forEach(el=>el.onclick=()=>{ const g=el.getAttribute("data-go"); state.screen=g; state.filter=(g==="alerts")?(el.getAttribute("data-cat")||null):null; render(); });
+  app.querySelectorAll("[data-files-all]").forEach(el=>el.onclick=()=>{ state.filesAll=state.detail; render(); });
   app.querySelectorAll("[data-ack]").forEach(el=>el.onclick=()=>{ const a=state.alerts.find(x=>x.rowKey===state.detail); if(a) ack(a, el.getAttribute("data-ack")); });
   const pb=$("pushBtn"); if(pb) pb.onclick=enablePush;
   const tp=$("testPush"); if(tp) tp.onclick=enablePush;
