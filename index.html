@@ -121,6 +121,16 @@
   .facts .fv{font-weight:600;font-size:13px;margin-top:3px;word-break:break-word}
   .why{background:var(--sfc);border:1px solid var(--bd);border-radius:14px;padding:13px 14px;margin-top:16px;font-size:12.5px;color:var(--ink);line-height:1.55}
   .why b{color:var(--teal)}
+  /* plain-English card on every alert */
+  .plain{background:linear-gradient(180deg,rgba(45,212,191,.07),rgba(45,212,191,.02));border:1px solid rgba(45,212,191,.22);border-radius:16px;padding:15px 16px;margin:14px 0 4px}
+  .plain .ph{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);margin-bottom:8px}
+  .plain .pl{font-size:15px;line-height:1.5;color:var(--ink);font-weight:500}
+  .plain .pf{margin:12px 0 2px;display:grid;gap:9px}
+  .plain .pf div{display:grid;grid-template-columns:78px 1fr;gap:10px;font-size:13px;line-height:1.45}
+  .plain .pf span{color:var(--mut);font-size:11.5px;padding-top:1px}
+  .plain .pf b{font-weight:500;color:var(--ink);word-break:break-word}
+  .plain .pm{margin-top:12px;font-size:13px;line-height:1.55;color:var(--ink)}
+  .plain .pm em{font-style:normal;color:var(--teal);font-weight:600}
   .actbar{display:flex;gap:9px;margin-top:18px}
 
   .empty{text-align:center;color:var(--mut);padding:40px 20px}
@@ -731,6 +741,152 @@ function geoView(){
     </div>`;
 }
 
+// ---------- plain English (built from the alert's own data, no AI) ----------
+const REGION = (()=>{ try{ return new Intl.DisplayNames(["en"],{type:"region"}); }catch(_){ return null; } })();
+function countryName(c){ if(!c) return ""; try{ return (REGION && REGION.of(String(c).toUpperCase())) || c; }catch(_){ return c; } }
+function plainWhen(iso){
+  if(!iso) return "";
+  const d=new Date(iso); if(isNaN(d)) return "";
+  const day=d.toLocaleString("en-US",{timeZone:"America/Chicago",weekday:"long",month:"short",day:"numeric"});
+  const tm=d.toLocaleString("en-US",{timeZone:"America/Chicago",hour:"numeric",minute:"2-digit"});
+  const m=Math.max(0,Math.round((Date.now()-d)/60000));
+  const ago = m<1?"just now": m<60?`${m} minute${m===1?"":"s"} ago` : m<1440?`about ${Math.round(m/60)} hour${Math.round(m/60)===1?"":"s"} ago` : `${Math.round(m/1440)} day${Math.round(m/1440)===1?"":"s"} ago`;
+  return `${day} at ${tm} Central (${ago})`;
+}
+function plainWho(upn){
+  if(!upn || upn==="unknown") return "an unknown account";
+  if(rt.me && String(upn).toLowerCase()===String(rt.me).toLowerCase()) return `you (${upn})`;
+  return upn;
+}
+function isMe(upn){ return !!(rt.me && upn && String(upn).toLowerCase()===String(rt.me).toLowerCase()); }
+function plainPlace(a){
+  const place=[a.city, countryName(a.country)].filter(Boolean).join(", ");
+  if(place && a.ip) return `${place}, from internet address ${a.ip}`;
+  return place || (a.ip ? `internet address ${a.ip}` : "");
+}
+function plainDevice(a){
+  const bits=[];
+  if(a.device) bits.push(`a device named ${a.device}`);
+  const osb=[a.os, a.browser].filter(Boolean).join(" using ");
+  if(osb) bits.push(osb);
+  let t=bits.join(", ");
+  if(t && a.managed) t+=" (one of your managed devices)";
+  return t;
+}
+function plainClient(c){
+  if(!c) return "";
+  const lc=c.toLowerCase();
+  if(lc==="browser") return "a web browser";
+  if(lc.includes("mobile apps and desktop")) return "a Microsoft app (like Outlook or Teams)";
+  if(/imap|pop|smtp|exchange activesync|authenticated smtp|other clients/.test(lc)) return `an older mail program (${c}) that can't do a second sign-in check`;
+  return c;
+}
+const TAMPER_PLAIN={
+  "App credential added":"A password or certificate was added to an app. That lets the app sign in to your tenant on its own, without a person.",
+  "App consent granted":"An app was given permission to read or act on your company's data.",
+  "Delegated permission granted":"An app was given permission to act as a user and reach their data.",
+  "App permission granted":"An app was given its own permission to reach your company's data.",
+  "New service principal":"A new app was connected to your tenant.",
+  "New app registration":"A new app was created in your tenant.",
+  "Conditional Access policy created":"A new sign-in safety rule (Conditional Access) was created.",
+  "Conditional Access policy changed":"A sign-in safety rule (Conditional Access) was changed.",
+  "Conditional Access policy deleted":"A sign-in safety rule (Conditional Access) was deleted.",
+  "Security Defaults changed":"Microsoft's basic security settings for your tenant were turned on or off.",
+  "Sign-in methods policy changed":"The tenant-wide list of allowed sign-in methods was changed, for example turning on security keys or one-time passes. This is a setting for everyone, not one person adding a method.",
+  "MFA method registered":"A new second sign-in method (like an authenticator app, phone number or security key) was added to an account.",
+  "MFA method removed":"A second sign-in method was removed from an account.",
+  "Guest user invited":"Someone outside your company was invited in as a guest.",
+  "User deleted":"A user account was deleted.",
+  "Privileged role assigned":"An admin role was given to an account.",
+  "Privileged role removed":"An admin role was taken away from an account.",
+};
+const RISK_PLAIN={
+  leakedCredentials:"this account's password showed up in a leak of stolen passwords online",
+  unfamiliarFeatures:"a sign-in didn't match how this account usually signs in",
+  anonymizedIPAddress:"a sign-in came through an anonymous network, like Tor or a privacy VPN",
+  maliciousIPAddress:"a sign-in came from an internet address known for attacks",
+  impossibleTravel:"two sign-ins came from places too far apart to travel between in the time",
+  unlikelyTravel:"two sign-ins came from places too far apart to travel between in the time",
+  passwordSpray:"the account was part of a password-guessing attack",
+  newCountry:"a sign-in came from a country this account hasn't used before",
+  suspiciousInboxForwarding:"an inbox rule started forwarding mail somewhere unusual",
+  mcasSuspiciousInboxManipulationRules:"suspicious inbox rules were set up on the mailbox",
+  tokenIssuerAnomaly:"a sign-in token looked forged or unusual",
+  anomalousToken:"a sign-in token looked unusual, which can mean a stolen session",
+  investigationsThreatIntelligence:"Microsoft's threat intelligence linked this account to known attack activity",
+  adminConfirmedUserCompromised:"an admin marked this account as compromised",
+};
+const DEF_SVC={microsoftDefenderForOffice365:"Defender for Office 365 (email)",microsoftDefenderForEndpoint:"Defender for Endpoint (devices)",microsoftDefenderForIdentity:"Defender for Identity (accounts)",microsoftDefenderForCloudApps:"Defender for Cloud Apps",microsoftCloudAppSecurity:"Defender for Cloud Apps",azureAdIdentityProtection:"Entra ID Protection",microsoft365Defender:"Microsoft 365 Defender",microsoftDataLossPrevention:"Data loss prevention",microsoftDefenderForCloud:"Defender for Cloud"};
+const DEF_CAT={InitialAccess:"Trying to get in",Persistence:"Trying to stay in",CredentialAccess:"Stealing passwords",Exfiltration:"Taking data out",Execution:"Running code",CommandAndControl:"Remote control by an attacker",LateralMovement:"Moving to other machines",PrivilegeEscalation:"Gaining admin rights",DefenseEvasion:"Hiding from security tools",Discovery:"Looking around",Impact:"Damage, like ransomware",Collection:"Gathering data",Malware:"Malware",SuspiciousActivity:"Suspicious activity",ThreatManagement:"Threat management"};
+const DEF_STATUS={new:"New, nobody has looked at it yet",inProgress:"Being looked at",resolved:"Resolved"};
+function cap(t){ return t ? t.charAt(0).toUpperCase()+t.slice(1) : t; }
+function plainEnglish(a){
+  const when=plainWhen(a.createdUtc);
+  const F=[]; const add=(k,v)=>{ if(v) F.push([k,v]); };
+  let line="", means="", todo="";
+  if(a.category==="admin"){
+    line=`${plainWho(a.target)} was made a Global Administrator, which means full control of your whole tenant.`;
+    add("Who", `Done by ${plainWho(a.actor)}`);
+    add("Account", a.target && a.target!=="unknown" ? a.target : "");
+    add("From", a.actorIp ? `internet address ${a.actorIp}` : "");
+    add("When", when);
+    means = isMe(a.actor) ? "This was done with your own account. If you made this change, it's expected." : "This is the most powerful role there is, and taking it is a common first step in a break-in.";
+    todo = "If nobody planned this, remove the role right away and reset the password of the account that made the change.";
+  } else if(a.category==="signin"){
+    const risky=(a.kind==="risky") || (a.risk && a.risk!=="none");
+    const place=[a.city, countryName(a.country)].filter(Boolean).join(", ") || "an unknown place";
+    line=`${plainWho(a.actor)} signed in to ${a.target||"Microsoft 365"} from ${place}, and the sign-in worked.`;
+    add("Who", a.actor);
+    add("Where", plainPlace(a));
+    add("Device", plainDevice(a));
+    add("App", [a.target, plainClient(a.client)].filter(Boolean).join(", through "));
+    add("Check", a.mfa==="multiFactorAuthentication" ? "Passed a second check (MFA) as well as the password" : a.mfa==="singleFactorAuthentication" ? "Password only, no second check" : "");
+    add("When", when);
+    means = risky
+      ? `Microsoft rated this sign-in ${String(a.risk).replace("atRisk/","")} risk, which means something about it looked like an attacker, such as a strange location or a known bad address.`
+      : `Watchtower flags any sign-in from outside the US. If ${isMe(a.actor)?"you were":"they were"} traveling or using a VPN, it's expected.`;
+    todo = "If this wasn't a real sign-in by that person, reset their password and sign them out everywhere.";
+  } else if(a.category==="defender"){
+    line=`Microsoft Defender spotted something it thinks is ${a.severity==="critical"?"serious":"worth a look"}: ${a.title||"a security alert"}.`;
+    add("Affected", a.target && a.target!=="—" ? a.target : "");
+    add("Type", a.dcat ? (DEF_CAT[a.dcat] || String(a.dcat).replace(/([a-z])([A-Z])/g,"$1 $2")) : "");
+    add("Found by", DEF_SVC[a.svc] || a.svc || a.actor);
+    add("Status", a.dstatus ? (DEF_STATUS[a.dstatus] || a.dstatus) : "");
+    add("When", when);
+    means = a.desc ? a.desc : "Defender watches your devices, email and accounts for attacks and raised this one.";
+    todo = "Open the alert in the Microsoft Defender portal to see the full story and the affected device or mailbox.";
+  } else if(a.category==="risk"){
+    const what = RISK_PLAIN[a.rtype] || (a.title ? a.title.toLowerCase() : "something about this account looked risky");
+    line=`Microsoft flagged ${plainWho(a.actor)} because ${what}.`;
+    add("Who", a.actor);
+    add("Where", plainPlace(a));
+    add("Risk", a.risk ? `${a.risk} risk` : "");
+    add("State", a.rstate==="atRisk" ? "Still at risk, nobody has cleared it yet" : a.rstate==="confirmedCompromised" ? "Confirmed as compromised" : a.rstate==="remediated" ? "Fixed, the password was reset" : a.rstate==="dismissed" ? "Dismissed by an admin" : a.rstate);
+    add("When", when);
+    means = a.rtype==="leakedCredentials" ? "Assume the password is public. Anyone who has it could try to sign in." : "This is Microsoft's own read of the account, based on patterns it sees across many companies.";
+    todo = "Reset the password and sign the account out everywhere. If it keeps happening, check the account's sign-in methods.";
+  } else if(a.category==="tamper"){
+    line = TAMPER_PLAIN[a.title] || `A setting in your tenant changed: ${a.activity||a.title}.`;
+    add("Who", `Done by ${plainWho(a.actor)}`);
+    add("From", a.actorIp ? `internet address ${a.actorIp}` : "");
+    add("Changed", a.targetUpn || (a.target && a.target!=="—" ? a.target : ""));
+    add("Details", a.changes ? a.changes.split(" | ").map(c=>c.replace(" -> "," changed to ")).join("; ") : "");
+    add("When", when);
+    means = isMe(a.actor) ? "This was done with your own account. If you made this change, it's expected and you can mark it safe." : `This was done by ${a.actor||"an unknown account"}. Attackers make changes like this after they get in, so it's worth a quick check.`;
+    todo = isMe(a.actor) ? "If you didn't make this change, someone else is using your account: reset your password and sign out everywhere." : "If nobody on your side planned this, undo the change and reset the password of the account that made it.";
+  } else {
+    line=`Watchtower flagged ${a.title||"an event"}.`;
+    add("Who", a.actor); add("What", a.target); add("When", when);
+  }
+  const facts=F.map(([k,v])=>`<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("");
+  return `<div class="plain"><div class="ph">In plain English</div>
+    <div class="pl">${esc(cap(line))}</div>
+    ${facts?`<div class="pf">${facts}</div>`:""}
+    ${means?`<div class="pm"><em>What it means.</em> ${esc(means)}</div>`:""}
+    ${todo?`<div class="pm"><em>What to do.</em> ${esc(todo)}</div>`:""}
+  </div>`;
+}
+
 function detailView(){
   const a=state.alerts.find(x=>x.rowKey===state.detail);
   if(!a) return homeView();
@@ -802,8 +958,8 @@ function detailView(){
         <span class="mono" style="font-size:10px;color:var(--mut);margin-left:auto">${(a.state||'open').toUpperCase()}</span></div>
       <div class="dtitle">${esc(a.title)}</div>
       <div class="dmeta">${esc(a.source||'')} · ${a.createdUtc?timeAgo(a.createdUtc)+' ago':''}</div>
+      ${plainEnglish(a)}
       ${secs}${paraSec}
-      <div class="why" style="margin-top:14px"><b>Why you're seeing this.</b> ${why}</div>
       ${open(a)?`<div class="actbar"><button class="btn danger" data-ack="ack">Acknowledge</button><button class="btn ghost" data-ack="safe">Mark safe</button></div>`
         :`<div class="empty" style="padding:22px">Handled — marked ${a.state}.</div>`}
     </div>`;
