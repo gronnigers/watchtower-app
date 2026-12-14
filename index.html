@@ -799,6 +799,8 @@ const TAMPER_PLAIN={
   "User deleted":"A user account was deleted.",
   "Privileged role assigned":"An admin role was given to an account.",
   "Privileged role removed":"An admin role was taken away from an account.",
+  "Break-glass account changed":"Something about your break-glass (emergency admin) account was changed, such as its password, sign-in methods, roles or details.",
+  "Change made by break-glass account":"Your break-glass (emergency admin) account was used to make a change in your tenant.",
 };
 const RISK_PLAIN={
   leakedCredentials:"this account's password showed up in a leak of stolen passwords online",
@@ -832,6 +834,19 @@ function plainEnglish(a){
     add("When", when);
     means = isMe(a.actor) ? "This was done with your own account. If you made this change, it's expected." : "This is the most powerful role there is, and taking it is a common first step in a break-in.";
     todo = "If nobody planned this, remove the role right away and reset the password of the account that made the change.";
+  } else if(a.category==="signin" && a.kind==="breakglass"){
+    const worked = a.outcome==="success";
+    const place=[a.city, countryName(a.country)].filter(Boolean).join(", ") || (a.ip ? `internet address ${a.ip}` : "an unknown place");
+    line = worked
+      ? `Your break-glass (emergency admin) account ${a.actor} signed in to ${a.target||"Microsoft 365"} from ${place}, and it worked.`
+      : `Someone tried to sign in to your break-glass (emergency admin) account ${a.actor} from ${place}, and it failed.`;
+    add("Where", plainPlace(a));
+    add("Device", plainDevice(a));
+    add("App", [a.target, plainClient(a.client)].filter(Boolean).join(", through "));
+    add("Result", worked ? (a.mfa==="multiFactorAuthentication" ? "Signed in, and passed a second check (MFA)" : "Signed in") : cap(String(a.outcome||"failed")));
+    add("When", when);
+    means = "This account is only for emergencies and is watched on every use, so any sign-in should be you doing it on purpose.";
+    todo = worked ? "If this wasn't you, change the account's password and security key right away, then check Tenant changes for anything it did." : "One failed try is usually noise. Several in a row mean someone is going after this account, so keep its password long and its security key safe.";
   } else if(a.category==="signin"){
     const risky=(a.kind==="risky") || (a.risk && a.risk!=="none");
     const place=[a.city, countryName(a.country)].filter(Boolean).join(", ") || "an unknown place";
