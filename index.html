@@ -177,6 +177,14 @@
   .wnbox h2{margin:0 0 4px;font-size:18px} .wnbox .sub{font-size:11.5px;color:var(--mut);margin-top:12px} .wnbox ul{margin:6px 0 0;padding-left:18px;font-size:13.5px;line-height:1.55}
   .plain details.tech{margin-top:12px;font-size:11.5px;color:var(--mut)} .plain details.tech summary{cursor:pointer;color:var(--mut)}
   .plain details.tech div{display:grid;gap:2px;margin-top:8px} .plain details.tech code{font-family:"JetBrains Mono",monospace;font-size:10.5px;color:var(--ink);word-break:break-all}
+  .heads{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:55;display:flex;align-items:center;gap:10px;width:min(92vw,460px);box-sizing:border-box;background:#111a24;color:#e8eef5;border:1px solid rgba(242,107,107,.45);border-radius:16px;padding:10px 10px 10px 14px;box-shadow:0 14px 34px rgba(0,0,0,.45);animation:headsIn .35s ease}
+  @keyframes headsIn{from{opacity:0;transform:translate(-50%,-12px)}to{opacity:1;transform:translate(-50%,0)}}
+  .heads .hd{width:9px;height:9px;border-radius:50%;flex:none}
+  .heads .t{flex:1;min-width:0} .heads .t b{display:block;font-size:13.5px} .heads .t span{display:block;font-size:11.5px;color:#9aa7b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .heads button{border:none;border-radius:10px;padding:8px 12px;font:600 12.5px Inter,sans-serif;cursor:pointer}
+  .heads .go{background:#2dd4bf;color:#042420} .heads .x{background:transparent;color:#9aa7b8;padding:8px}
+  .alert.fresh{animation:freshGlow 2.4s ease-in-out 3;box-shadow:0 0 0 1px rgba(45,212,191,.55)}
+  @keyframes freshGlow{0%,100%{box-shadow:0 0 0 1px rgba(45,212,191,.25)}50%{box-shadow:0 0 0 2px rgba(45,212,191,.75),0 0 18px rgba(45,212,191,.25)}}
   .aload{margin:8px 0 2px;border:1px solid var(--bd);border-radius:12px;padding:9px 12px;background:var(--sfc)}
   .aload .row{display:flex;align-items:center;gap:8px;font-size:12px}
   .aload .row b{font-weight:600} .aload .row span{margin-left:auto;font-family:"JetBrains Mono",monospace;font-size:10.5px;color:var(--mut)}
@@ -459,17 +467,58 @@ function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("sho
 function sevClass(s){ return s==="critical"?"crit":s==="warning"?"warn":s==="info"?"info":"ok"; }
 function open(a){ return (a.state||"open")==="open"; }
 
+// ---------- live updates while the app is open ----------
+// New alerts show up without navigating: the list and cards re-render, new
+// rows glow for a minute, and a heads-up card names the alert with a View
+// button. A push that arrives while the app is open triggers a refresh at once.
+let _known=null;                 // rowKeys seen so far (null until first load)
+state.fresh = state.fresh || {}; // rowKey -> time it arrived
+let _unseen=0;
+function announce(newOnes){
+  const now=Date.now();
+  newOnes.forEach(a=>state.fresh[a.rowKey]=now);
+  if(document.hidden){ _unseen+=newOnes.length; document.title=`(${_unseen}) Watchtower`; }
+  const a=newOnes[0]; const more=newOnes.length-1;
+  let el=document.querySelector(".heads"); if(el) el.remove();
+  el=document.createElement("div"); el.className="heads"; el.setAttribute("role","alert");
+  const sc=sevClass(a.severity);
+  el.innerHTML=`<span class="hd bg-${sc}"></span><div class="t"><b>${esc(a.title)}</b><span>${esc(subtitleText(a))}${more?` · and ${more} more`:""}</span></div><button class="go">View</button><button class="x" aria-label="Dismiss">✕</button>`;
+  el.querySelector(".go").onclick=()=>{ el.remove(); state.detail=a.rowKey; state.screen= more?"alerts":"detail"; render(); };
+  el.querySelector(".x").onclick=()=>el.remove();
+  document.body.appendChild(el);
+  setTimeout(()=>{ if(el.isConnected) el.remove(); }, 20000);
+}
+function subtitleText(a){ const d=document.createElement("div"); d.innerHTML=subtitleOf(a); return d.textContent; }
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden){ _unseen=0; document.title="Watchtower"; } });
+
+// Sign-in can end while the page stays open (a tab left open overnight).
+// Then every refresh fails quietly, so check once and send you to sign in.
+let _authChecked=0;
+async function checkSession(){
+  if(Date.now()-_authChecked<60000) return; _authChecked=Date.now();
+  try{ const r=await fetch("/.auth/me",{cache:"no-store"}); const d=r.ok?await r.json():null;
+    if(d && !d.clientPrincipal && !document.hidden) location.replace("/.auth/login/aad?post_login_redirect_uri="+encodeURIComponent(location.pathname)); }catch(_){}
+}
+
 async function fetchAlerts(silent){
   if(!silent){ state.loading=true; render(); }
   try{
-    const res = await fetch(api("alerts"));
+    const res = await fetch(api("alerts"),{cache:"no-store",redirect:"manual"});
+    if(res.type==="opaqueredirect" || res.status===401){ checkSession(); throw new Error("signed out"); }
     if(!res.ok) throw new Error("API "+res.status);
     const data = await res.json();
-    state.alerts = data.alerts||[];
+    const list = data.alerts||[];
+    if(_known){ const fresh=list.filter(a=>!_known.has(a.rowKey) && open(a)); if(fresh.length) announce(fresh); }
+    _known=new Set(list.map(a=>a.rowKey));
+    // keep trail lines this page added since the last fetch
+    for(const a of list){ const old=state.alerts.find(x=>x.rowKey===a.rowKey); if(old && (old.trail||[]).length>(a.trail||[]).length) a.trail=old.trail; }
+    state.alerts = list;
   }catch(e){ if(!silent) toast("Couldn't reach the API — try again"); }
   state.loading=false;
   if(silent) renderIfChanged(); else { _sig=""; render(); }
 }
+// The service worker tells open pages when a push lands.
+if("serviceWorker" in navigator){ navigator.serviceWorker.addEventListener("message", e=>{ if(e.data && e.data.type==="push"){ fetchAlerts(true); fetchHealth(); } }); }
 
 async function ack(a, kind){
   try{
@@ -686,7 +735,8 @@ function subtitleOf(a){
 }
 function alertRow(a){
   const sc = sevClass(a.severity);
-  return `<div class="alert ${open(a)?'':'done'}" data-alert="${a.rowKey}">
+  const isFresh = state.fresh[a.rowKey] && Date.now()-state.fresh[a.rowKey] < 60000;
+  return `<div class="alert ${open(a)?'':'done'}${isFresh?' fresh':''}" data-alert="${a.rowKey}">
     <span class="bar bg-${sc}"></span><span class="dot bg-${sc}"></span>
     <div class="tx"><div class="tt">${esc(a.title)}${vchip(a.verdict)}</div><div class="st">${subtitleOf(a)}${a.note?` · "${esc(a.note)}"`:""}</div></div>
     <span class="tm">${a.createdUtc?timeAgo(a.createdUtc):''}</span><span class="chev">›</span></div>`;
@@ -879,6 +929,29 @@ const DEF_SVC={microsoftDefenderForOffice365:"Defender for Office 365 (email)",m
 const DEF_CAT={InitialAccess:"Trying to get in",Persistence:"Trying to stay in",CredentialAccess:"Stealing passwords",Exfiltration:"Taking data out",Execution:"Running code",CommandAndControl:"Remote control by an attacker",LateralMovement:"Moving to other machines",PrivilegeEscalation:"Gaining admin rights",DefenseEvasion:"Hiding from security tools",Discovery:"Looking around",Impact:"Damage, like ransomware",Collection:"Gathering data",Malware:"Malware",SuspiciousActivity:"Suspicious activity",ThreatManagement:"Threat management"};
 const DEF_STATUS={new:"New, nobody has looked at it yet",inProgress:"Being looked at",resolved:"Resolved"};
 function cap(t){ return t ? t.charAt(0).toUpperCase()+t.slice(1) : t; }
+// Why a sign-in failed, from Entra's error code. pwRight means the password
+// was accepted and something after it (MFA or a sign-in rule) stopped it.
+const FAIL_CODES={
+  50126:["The wrong password was used",false], 50053:["The account was locked after too many tries",false],
+  50057:["The account is turned off",false], 50055:["The password had expired",false], 50034:["That account doesn't exist",false],
+  50074:["The password was right, but the second check (MFA) was required and not completed",true],
+  50076:["The password was right, but the second check (MFA) was required and not completed",true],
+  50079:["The password was right, but it had to set up a second check first",true],
+  500121:["The password was right, but the second check (MFA) failed",true],
+  50158:["The password was right, but an extra security check wasn't passed",true],
+  53003:["The password was right, but one of your sign-in rules (Conditional Access) blocked it",true],
+  53000:["The password was right, but the device didn't meet your sign-in rules",true],
+  53001:["The password was right, but the device didn't meet your sign-in rules",true],
+  530032:["Blocked by a security policy",false], 50173:["An old sign-in token was used after the password changed",false],
+  70044:["The session had expired",false], 50140:["Stopped at the 'stay signed in' prompt",false],
+};
+function failReason(a){
+  const c=+a.ecode||0; const m=FAIL_CODES[c];
+  if(m) return {text:m[0]+` (code ${c})`, pwRight:m[1], known:true};
+  const t=String(a.outcome||"").replace(/^failed\s*\(?/i,"").replace(/\)$/,"");
+  if(t && !/^failure$/i.test(t)) return {text:t, pwRight:/mfa|multi-factor|conditional access|strong authentication/i.test(t), known:true};
+  return {text:"Not recorded for this older alert", pwRight:false, known:false};
+}
 function plainEnglish(a){
   const when=plainWhen(a.createdUtc);
   const F=[]; const add=(k,v)=>{ if(v) F.push([k,v]); };
@@ -903,10 +976,25 @@ function plainEnglish(a){
     add("Where", plainPlace(a));
     add("Device", plainDevice(a));
     add("App", [a.target, plainClient(a.client)].filter(Boolean).join(", through "));
-    add("Result", worked ? (a.mfa==="multiFactorAuthentication" ? "Signed in, and passed a second check (MFA)" : "Signed in") : cap(String(a.outcome||"failed")));
+    add(worked?"Result":"Blocked by", worked ? (a.mfa==="multiFactorAuthentication" ? "Signed in, and passed a second check (MFA)" : "Signed in") : failReason(a).text);
     add("When", when);
     means = "This account is only for emergencies and is watched on every use, so any sign-in should be you doing it on purpose.";
     todo = worked ? "If this wasn't you, change the account's password and security key right away, then check Tenant changes for anything it did." : "One failed try is usually noise. Several in a row mean someone is going after this account, so keep its password long and its security key safe.";
+  } else if(a.category==="signin" && /^fail/i.test(a.outcome||"")){
+    // A failed attempt: say it was blocked, and why when we know.
+    const why=failReason(a);
+    const place=[a.city, countryName(a.country)].filter(Boolean).join(", ") || "an unknown place";
+    line=`Someone tried to sign in as ${plainWho(a.actor)} to ${a.target||"Microsoft 365"} from ${place}, and the sign-in was blocked.`;
+    add("Who", a.actor);
+    add("Where", plainPlace(a));
+    add("Device", plainDevice(a));
+    add("App", [a.target, plainClient(a.client)].filter(Boolean).join(", through "));
+    add("Blocked by", why.text);
+    add("When", when);
+    means = why.pwRight
+      ? "The password was right. Only the second check or your sign-in rules stopped it, so assume someone knows this password."
+      : (a.risk && a.risk!=="none" ? `Microsoft rated it ${String(a.risk).replace("atRisk/","")} risk, but it didn't get in.` : "It didn't get in.");
+    todo = why.pwRight ? "Change this account's password now, even though nothing got in." : (why.known ? "Nothing to do unless it keeps happening. Then check that the account's password is strong." : "Nothing got in. If you see more of these, check the account's sign-in methods.");
   } else if(a.category==="signin"){
     const risky=(a.kind==="risky") || (a.risk && a.risk!=="none");
     const place=[a.city, countryName(a.country)].filter(Boolean).join(", ") || "an unknown place";
@@ -1655,8 +1743,14 @@ function wire(){
 // ---------- updates + What's new (same protocol as Helm and Donezo) ----------
 // Release checklist: bump APP_VERSION here AND VERSION in sw.js, add notes to
 // the top of CHANGELOG, then deploy.
-const APP_VERSION="2026.12.14-1";
+const APP_VERSION="2026.12.14-2";
 const CHANGELOG=[
+  {v:"2026.12.14-2",notes:[
+    "Open pages now update by themselves. New alerts appear without clicking around, glow in the list, and a heads-up card names them with a View button.",
+    "A push that arrives while Watchtower is open refreshes the page at once.",
+    "If your sign-in ends while a page is open, Watchtower takes you to sign in instead of quietly going stale.",
+    "Failed sign-ins now say they were blocked, and why when Microsoft says, including when the password was right but the second check stopped it.",
+  ]},
   {v:"2026.12.14-1",notes:[
     "Decide each alert: It was me, Expected, Real threat or Fixed, with an optional note. Decided alerts keep a badge instead of just going gray.",
     "Every alert now shows what happened: when it fired, when you opened it, when you checked its files and what you decided. Reopen anytime.",
@@ -1752,8 +1846,15 @@ async function fetchAtkSummary(){
 }
 // Re-render only when something visible changed, so the beacon's sweep doesn't jump.
 let _sig="";
+// Update the Alerts tab count without redrawing the screen you're on.
+function refreshBadge(){
+  const n=state.alerts.filter(open).length;
+  const tab=document.querySelector('.tabbar [data-nav="alerts"]'); if(!tab) return;
+  let c=tab.querySelector(".cnt"); if(!n){ if(c) c.remove(); return; }
+  if(!c){ c=document.createElement("span"); c.className="cnt"; tab.appendChild(c); } c.textContent=n;
+}
 function renderIfChanged(force){
-  if(state.screen==="attacks"||state.screen==="detail"||state.screen==="settings") { tickLive(); return; }
+  if(state.screen==="attacks"||state.screen==="detail"||state.screen==="settings"||state.screen==="focus") { tickLive(); refreshBadge(); return; }
   const sig=JSON.stringify([state.screen,state.alerts.map(a=>a.rowKey+a.state),state.atk&&state.atk.total,healthSummary().level,state.pushOn]);
   if(force || sig!==_sig){ _sig=sig; render(); } else tickLive();
 }
@@ -1763,7 +1864,7 @@ function renderIfChanged(force){
 document.addEventListener("visibilitychange", ()=>{ if(!document.hidden){ fetchHealth(); if(state.screen!=="attacks") fetchAlerts(true); } });
 window.addEventListener("focus", ()=>{ fetchHealth(); if(state.screen!=="attacks") fetchAlerts(true); });
 setInterval(()=>{ if(!document.hidden) fetchHealth(); }, 15000);
-setInterval(()=>{ if(!document.hidden && state.screen!=="attacks") fetchAlerts(true); }, 20000);
+setInterval(()=>{ if(state.screen!=="attacks" || !document.hidden) fetchAlerts(true); }, 15000);
 setInterval(()=>{ if(!document.hidden && (state.screen==="home")) fetchAtkSummary(); }, 300000);
 setInterval(tickLive, 1000);
 

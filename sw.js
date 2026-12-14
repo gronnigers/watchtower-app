@@ -1,6 +1,6 @@
 // Watchtower service worker — push, notification taps, offline shell, and updates.
 // Release checklist: bump VERSION here AND APP_VERSION in index.html, then deploy both.
-const VERSION = "2026.12.14-1";
+const VERSION = "2026.12.14-2";
 const CACHE = "watchtower-" + VERSION;
 const SHELL = ["/", "/index.html", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/icon-maskable-512.png", "/apple-touch-icon.png", "/favicon.svg", "/favicon-32.png"];
 
@@ -40,15 +40,17 @@ self.addEventListener("push", (e) => {
   } catch (_) {
     data = { title: "Watchtower", body: e.data ? e.data.text() : "" };
   }
-  e.waitUntil(
+  e.waitUntil(Promise.all([
+    // tell any open Watchtower page so it refreshes right away
+    clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => list.forEach((c) => c.postMessage({ type: "push", alertId: data.alertId || null }))),
     self.registration.showNotification(data.title || "Watchtower", {
       body: data.body || "",
       icon: "/icon-192.png",
       badge: "/icon-192.png",
       tag: data.alertId || "watchtower",
       data: { alertId: data.alertId || null },
-    })
-  );
+    }),
+  ]));
 });
 
 // Tapped a notification — focus the app (or open it).
