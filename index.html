@@ -140,6 +140,51 @@
   .files .fr b{font-weight:500;word-break:break-word}
   .files .fr span{color:var(--mut);font-size:11.5px;white-space:nowrap}
   .files .fr i{grid-column:1/-1;font-style:normal;color:var(--mut);font-size:11px}
+  /* decisions, trail, focus, outcomes, updates (slice 2) */
+  .vchip{display:inline-block;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:600;margin-left:6px;vertical-align:1px}
+  .v-safe{background:rgba(52,211,153,.14);color:#34d399} .v-expected{background:rgba(45,212,191,.13);color:var(--teal)}
+  .v-threat{background:rgba(242,107,107,.16);color:#f26b6b} .v-fixed{background:rgba(124,180,255,.15);color:#7cb4ff} .v-ack{background:var(--sfc);color:var(--mut)}
+  .alert.done{opacity:.72}
+  .vpanel{border:1px solid var(--bd);border-radius:16px;padding:14px;margin-top:14px;background:var(--sfc)}
+  .vpanel h3{margin:0 0 10px;font-size:14px;font-weight:600}
+  .vgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .vbtn{text-align:left;border:1px solid var(--bd);background:transparent;border-radius:13px;padding:11px 12px;cursor:pointer;font-family:inherit;color:var(--ink)}
+  .vbtn b{display:block;font-size:13.5px} .vbtn span{display:block;font-size:11px;color:var(--mut);margin-top:2px}
+  .vbtn.safe b{color:#34d399} .vbtn.expected b{color:var(--teal)} .vbtn.threat b{color:#f26b6b} .vbtn.fixed b{color:#7cb4ff}
+  .vnote{width:100%;box-sizing:border-box;margin-top:10px;background:transparent;border:1px solid var(--bd);border-radius:12px;padding:10px 12px;color:var(--ink);font:13px Inter,sans-serif;resize:none}
+  .dcard{border-radius:16px;padding:13px 14px;margin-top:14px;border:1px solid var(--bd)}
+  .dcard .k{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase}
+  .dcard .v{font-size:15px;font-weight:600;margin-top:4px} .dcard .n{font-size:12.5px;margin-top:4px;line-height:1.5} .dcard .w{font-size:11px;color:var(--mut);margin-top:6px}
+  .trail{margin-top:14px} .trail .ti{display:flex;gap:11px;padding-bottom:12px}
+  .trail .td{width:9px;height:9px;border-radius:50%;margin-top:5px;flex:none}
+  .trail .tt{font-size:13px;font-weight:500} .trail .ts{font-size:11.5px;color:var(--mut);margin-top:1px}
+  .lbar{display:flex;gap:8px;margin:-2px 0 12px}
+  .lbar button{flex:1;border:1px solid var(--bd);background:var(--sfc);color:var(--ink);border-radius:12px;padding:10px;font:600 13px Inter,sans-serif;cursor:pointer}
+  .lbar button.hot{border-color:rgba(45,212,191,.45);color:var(--teal)}
+  .fprog{display:flex;align-items:center;gap:10px;margin-bottom:14px} .fprog .bar{flex:1;height:5px;border-radius:3px;background:var(--sfc);overflow:hidden}
+  .fprog .bar i{display:block;height:100%;background:var(--teal)}
+  .fcard{border:1px solid var(--bd);border-radius:20px;padding:16px;background:var(--sfc)}
+  .fbtns{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
+  .oring{display:flex;gap:16px;align-items:center;border:1px solid var(--bd);border-radius:16px;padding:14px;background:var(--sfc)}
+  .oleg{flex:1;display:grid;gap:7px} .oleg div{display:flex;align-items:center;gap:8px;font-size:12.5px} .oleg i{width:8px;height:8px;border-radius:50%} .oleg span{margin-left:auto;font-family:"JetBrains Mono",monospace;color:var(--mut)}
+  .ostats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px} .ostats div{border:1px solid var(--bd);border-radius:14px;padding:11px;background:var(--sfc)} .ostats b{display:block;font-size:20px} .ostats span{font-size:11px;color:var(--mut)}
+  .upd{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:50;display:flex;align-items:center;gap:10px;background:#111a24;border:1px solid var(--bd);border-radius:16px;padding:10px 10px 10px 14px;box-shadow:0 12px 30px rgba(0,0,0,.45);width:min(92vw,420px);box-sizing:border-box;color:var(--ink)}
+  .upd .t{flex:1;min-width:0} .upd .t b{display:block;font-size:13.5px} .upd .t span{font-size:11.5px;color:var(--mut)}
+  .upd button{border:none;border-radius:10px;padding:9px 12px;font:600 12.5px Inter,sans-serif;cursor:pointer}
+  .upd .later{background:transparent;color:var(--mut)} .upd .go{background:var(--teal);color:#042420}
+  .wnov{position:fixed;inset:0;z-index:60;background:rgba(3,6,9,.6);display:flex;align-items:flex-end;justify-content:center}
+  .wnbox{background:var(--bg,#070b10);border:1px solid var(--bd);border-radius:22px 22px 0 0;padding:18px 18px 26px;width:min(100vw,520px);box-sizing:border-box;max-height:80vh;overflow:auto;color:var(--ink)}
+  .wnbox h2{margin:0 0 4px;font-size:18px} .wnbox .sub{font-size:11.5px;color:var(--mut);margin-top:12px} .wnbox ul{margin:6px 0 0;padding-left:18px;font-size:13.5px;line-height:1.55}
+  .plain details.tech{margin-top:12px;font-size:11.5px;color:var(--mut)} .plain details.tech summary{cursor:pointer;color:var(--mut)}
+  .plain details.tech div{display:grid;gap:2px;margin-top:8px} .plain details.tech code{font-family:"JetBrains Mono",monospace;font-size:10.5px;color:var(--ink);word-break:break-all}
+  .aload{margin:8px 0 2px;border:1px solid var(--bd);border-radius:12px;padding:9px 12px;background:var(--sfc)}
+  .aload .row{display:flex;align-items:center;gap:8px;font-size:12px}
+  .aload .row b{font-weight:600} .aload .row span{margin-left:auto;font-family:"JetBrains Mono",monospace;font-size:10.5px;color:var(--mut)}
+  .aload .bar{height:5px;border-radius:3px;background:rgba(255,255,255,.06);margin-top:7px;overflow:hidden}
+  .aload .bar i{display:block;height:100%;border-radius:3px;background:var(--gold,#ffd58a);transition:width .25s}
+  .aload.ok{border-color:rgba(52,211,153,.35)} .aload.ok .bar i{background:#34d399} .aload.ok b{color:#34d399}
+  .aload.part{border-color:rgba(245,177,76,.4)} .aload.part .bar i{background:#f5b14c} .aload.part b{color:#f5b14c}
+  .aload.err b{color:#f26b6b}
   .files .more{margin-top:10px;background:none;border:1px solid var(--bd);color:var(--ink);border-radius:10px;padding:8px 12px;font:500 12.5px Inter,sans-serif;cursor:pointer}
   .actbar{display:flex;gap:9px;margin-top:18px}
 
@@ -641,9 +686,9 @@ function subtitleOf(a){
 }
 function alertRow(a){
   const sc = sevClass(a.severity);
-  return `<div class="alert ${open(a)?'':'ack'}" data-alert="${a.rowKey}">
+  return `<div class="alert ${open(a)?'':'done'}" data-alert="${a.rowKey}">
     <span class="bar bg-${sc}"></span><span class="dot bg-${sc}"></span>
-    <div class="tx"><div class="tt">${esc(a.title)}</div><div class="st">${subtitleOf(a)}</div></div>
+    <div class="tx"><div class="tt">${esc(a.title)}${vchip(a.verdict)}</div><div class="st">${subtitleOf(a)}${a.note?` · "${esc(a.note)}"`:""}</div></div>
     <span class="tm">${a.createdUtc?timeAgo(a.createdUtc):''}</span><span class="chev">›</span></div>`;
 }
 
@@ -654,9 +699,11 @@ function alertsView(){
     `<div class="${(f||'')===k?'on':''}" data-filter="${k}">${l}</div>`).join("");
   const rows = list.length? list.map(alertRow).join("")
     : `<div class="empty"><div class="big">✓</div>No alerts in this view</div>`;
+  const nq=state.alerts.filter(undecided).length;
+  const lbar=`<div class="lbar"><button class="${nq?'hot':''}" data-go="focus">${nq?`Focus · ${nq} to decide`:"Focus · all caught up"}</button><button data-go="outcomes">Outcomes</button></div>`;
   return `
     ${topbar("Alerts")}
-    <div class="view"><div class="seg">${chips}</div>${rows}</div>`;
+    <div class="view">${lbar}<div class="seg">${chips}</div>${rows}</div>`;
 }
 
 // equirectangular projection: x = lon+180 (0..360), y = 90-lat (0..180).
@@ -835,8 +882,11 @@ function cap(t){ return t ? t.charAt(0).toUpperCase()+t.slice(1) : t; }
 function plainEnglish(a){
   const when=plainWhen(a.createdUtc);
   const F=[]; const add=(k,v)=>{ if(v) F.push([k,v]); };
+  let techRows=[];
   let line="", means="", todo="";
   if(a.category==="admin"){
+    const au=state.audit[a.rowKey]; if(!au) loadAudit(a);
+    if(au&&au.ok) techRows=explainAudit(a,au).tech;
     line=`${plainWho(a.target)} was made a Global Administrator, which means full control of your whole tenant.`;
     add("Who", `Done by ${plainWho(a.actor)}`);
     add("Account", a.target && a.target!=="unknown" ? a.target : "");
@@ -891,12 +941,15 @@ function plainEnglish(a){
     means = a.rtype==="leakedCredentials" ? "Assume the password is public. Anyone who has it could try to sign in." : "This is Microsoft's own read of the account, based on patterns it sees across many companies.";
     todo = "Reset the password and sign the account out everywhere. If it keeps happening, check the account's sign-in methods.";
   } else if(a.category==="tamper"){
-    line = TAMPER_PLAIN[a.title] || `A setting in your tenant changed: ${a.activity||a.title}.`;
+    const au=state.audit[a.rowKey]; if(!au) loadAudit(a);
+    const ex=explainAudit(a, au&&au.ok?au:null);
+    line = ex.line || TAMPER_PLAIN[a.title] || `A setting in your tenant changed: ${a.activity||a.title}.`;
     add("Who", `Done by ${plainWho(a.actor)}`);
-    add("From", a.actorIp ? `internet address ${a.actorIp}` : "");
-    add("Changed", a.targetUpn || (a.target && a.target!=="—" ? a.target : ""));
-    add("Details", a.changes ? a.changes.split(" | ").map(c=>c.replace(" -> "," changed to ")).join("; ") : "");
+    add("From", (au&&au.actorIp)||a.actorIp ? `internet address ${(au&&au.actorIp)||a.actorIp}` : "");
+    for(const [k,v] of ex.facts) add(k,v);
+    if(!ex.facts.length) add("Changed", a.targetUpn || (a.target && a.target!=="—" ? a.target : ""));
     add("When", when);
+    techRows=ex.tech;
     means = isMe(a.actor) ? "This was done with your own account. If you made this change, it's expected and you can mark it safe." : `This was done by ${a.actor||"an unknown account"}. Attackers make changes like this after they get in, so it's worth a quick check.`;
     todo = isMe(a.actor) ? "If you didn't make this change, someone else is using your account: reset your password and sign out everywhere." : "If nobody on your side planned this, undo the change and reset the password of the account that made it.";
   } else {
@@ -909,7 +962,205 @@ function plainEnglish(a){
     ${facts?`<div class="pf">${facts}</div>`:""}
     ${means?`<div class="pm"><em>What it means.</em> ${esc(means)}</div>`:""}
     ${todo?`<div class="pm"><em>What to do.</em> ${esc(todo)}</div>`:""}
+    ${techRows.length?`<details class="tech"><summary>Technical details</summary>${techRows.map(([k,v])=>`<div><span>${esc(k)}</span><code>${esc(v)}</code></div>`).join("")}</details>`:""}
   </div>`;
+}
+
+// ---------- decisions (slice 2) ----------
+const VERDICT={
+  safe:{label:"It was me",hint:"I did this on purpose",color:"#34d399"},
+  expected:{label:"Expected",hint:"Normal for us, not a risk",color:"var(--teal)"},
+  threat:{label:"Real threat",hint:"Needs action, keep it open",color:"#f26b6b"},
+  fixed:{label:"Fixed",hint:"It was real, now handled",color:"#7cb4ff"},
+  ack:{label:"Acknowledged",hint:"",color:"var(--mut)"},
+};
+function vchip(v){ const d=VERDICT[v]; return d?`<span class="vchip v-${v}">${esc(d.label)}</span>`:""; }
+function undecided(a){ return open(a) && !a.verdict; }
+function addTrail(a,entry){ a.trail=(a.trail||[]).concat([entry]); }
+async function postEvent(a, what, detail){
+  try{
+    const r=await fetch(api("alert-event"),{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({partitionKey:a.partitionKey,rowKey:a.rowKey,what,detail})});
+    if(r.ok){ const d=await r.json(); if(d.trail) a.trail=d.trail; }
+  }catch(_){}
+}
+const _viewed={};
+function noteViewed(a){ if(_viewed[a.rowKey]) return; _viewed[a.rowKey]=1; postEvent(a,"viewed"); }
+async function decide(a, verdict){
+  const n=$("vnote"); const note=n?n.value.trim():"";
+  try{
+    const r=await fetch(api("ack"),{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({partitionKey:a.partitionKey,rowKey:a.rowKey,verdict,note})});
+    if(!r.ok) throw new Error("API "+r.status);
+    const d=await r.json();
+    a.state=d.state; a.verdict=d.verdict||""; a.note=verdict==="reopen"?"":note; a.decidedUtc=d.decidedUtc; a.decidedBy=rt.me||""; if(d.trail) a.trail=d.trail;
+    toast(verdict==="reopen"?"Reopened":`Marked ${VERDICT[verdict].label}`);
+    if(state.screen==="focus"){ state.focusDone=(state.focusDone||0)+1; }
+    render();
+  }catch(e){ toast("Couldn't save that — try again"); }
+}
+function whoLabel(u){ return (!u || (rt.me && u.toLowerCase()===String(rt.me).toLowerCase())) ? "You" : u; }
+function trailView(a){
+  const items=[{t:a.createdUtc,dot:"#f26b6b",tt:`${a.title} was raised`,ts:`${ctTime(a.createdUtc,true)} · ${a.source||""}`}];
+  for(const e of (a.trail||[])){
+    const when=ctTime(e.t,true);
+    if(e.what==="viewed") items.push({t:e.t,dot:"var(--mut)",tt:`${whoLabel(e.who)} opened it`,ts:when});
+    else if(e.what==="files") items.push({t:e.t,dot:"var(--teal)",tt:`${whoLabel(e.who)} checked the files`,ts:`${when}${e.detail?" · "+e.detail:""}`});
+    else if(e.what==="decided"){ const d=VERDICT[e.verdict]||VERDICT.ack; items.push({t:e.t,dot:d.color,tt:`${whoLabel(e.who)} marked it ${d.label}`,ts:`${when}${e.note?' · "'+e.note+'"':""}`}); }
+    else if(e.what==="reopened") items.push({t:e.t,dot:"var(--warn)",tt:`${whoLabel(e.who)} reopened it`,ts:when});
+  }
+  if(!(a.trail||[]).some(e=>e.what==="decided") && a.verdict && a.decidedUtc){ const d=VERDICT[a.verdict]||VERDICT.ack; items.push({t:a.decidedUtc,dot:d.color,tt:`Marked ${d.label}`,ts:ctTime(a.decidedUtc,true)}); }
+  return `<div class="trail"><div class="idsh">What happened</div>${items.map(i=>`<div class="ti"><span class="td" style="background:${i.dot};box-shadow:0 0 0 4px rgba(255,255,255,.04)"></span><div><div class="tt">${esc(i.tt)}</div><div class="ts">${esc(i.ts)}</div></div></div>`).join("")}</div>`;
+}
+function decisionView(a){
+  const vbtns=["safe","expected","threat","fixed"].map(v=>`<button type="button" class="vbtn ${v}" data-verdict="${v}"><b>${VERDICT[v].label}</b><span>${VERDICT[v].hint}</span></button>`).join("");
+  const panel=`<div class="vpanel"><h3>${a.verdict==="threat"?"Update your decision":"What did you decide?"}</h3><div class="vgrid">${vbtns}</div>
+    <label for="vnote" style="position:absolute;left:-9999px">Note</label><textarea id="vnote" class="vnote" rows="2" placeholder="Add a note (optional)"></textarea></div>`;
+  if(!a.verdict) return panel;
+  const d=VERDICT[a.verdict]||VERDICT.ack;
+  const card=`<div class="dcard" style="border-color:${d.color}55"><div class="k" style="color:${d.color}">Your decision</div><div class="v">${esc(d.label)}</div>${a.note?`<div class="n">"${esc(a.note)}"</div>`:""}<div class="w">${a.decidedUtc?esc(ctTime(a.decidedUtc,true))+" Central":""}${a.decidedBy?" · "+esc(whoLabel(a.decidedBy)):""}</div></div>`;
+  const reopen=`<div class="actbar"><button class="btn ghost" data-verdict="reopen">Reopen</button></div>`;
+  return a.verdict==="threat" ? card+panel : card+reopen;
+}
+
+// ---------- focus mode: one undecided alert at a time ----------
+function focusQueue(){ return state.alerts.filter(undecided); }
+function focusView(){
+  const q=focusQueue(); const done=state.focusDone||0; const total=q.length+done;
+  if(!q.length) return `<div class="view"><div class="fprog"><span data-focus-exit="1" style="cursor:pointer;color:var(--mut);font-size:13px">✕ Exit</span><div class="bar"><i style="width:100%"></i></div></div>
+    <div class="empty"><div class="big">✓</div>All caught up. ${done?`You decided ${done} alert${done===1?"":"s"}.`:"Nothing is waiting on you."}</div>
+    <button class="btn ghost" data-focus-exit="1">Back to alerts</button></div>`;
+  const a=q[0]; const sc=sevClass(a.severity);
+  noteViewed(a);
+  return `<div class="view">
+    <div class="fprog"><span data-focus-exit="1" style="cursor:pointer;color:var(--mut);font-size:13px">✕ Exit</span><div class="bar"><i style="width:${Math.round(done/total*100)}%"></i></div><span class="mono" style="font-size:11px;color:var(--mut)">${done+1} / ${total}</span></div>
+    <div class="fcard">
+      <span class="chip" style="background:var(--${sc}w);color:var(--${sc})">● ${(a.severity||"").toUpperCase()}</span>
+      <div class="dtitle" style="margin-top:10px">${esc(a.title)}</div>
+      <div class="dmeta">${a.createdUtc?esc(ctTime(a.createdUtc,true))+" Central · "+timeAgo(a.createdUtc)+" ago":""}</div>
+      ${plainEnglish(a)}
+      <label for="vnote" style="position:absolute;left:-9999px">Note</label><textarea id="vnote" class="vnote" rows="2" placeholder="Add a note (optional)"></textarea>
+      <div class="fbtns">
+        <button class="btn danger" data-verdict="threat">Real threat</button><button class="btn solid" data-verdict="safe">It was me</button>
+        <button class="btn ghost" data-verdict="expected">Expected</button><button class="btn ghost" data-focus-skip="1">Skip</button>
+      </div>
+      <div style="text-align:center;margin-top:12px"><span data-alert="${a.rowKey}" style="cursor:pointer;color:var(--teal);font-size:12.5px">Open full details</span></div>
+    </div></div>`;
+}
+
+// ---------- monthly outcomes ----------
+function median(xs){ if(!xs.length) return null; const s=xs.slice().sort((a,b)=>a-b); const m=Math.floor(s.length/2); return s.length%2?s[m]:(s[m-1]+s[m])/2; }
+function dur(ms){ const m=Math.round(ms/60000); if(m<60) return m+" min"; const h=Math.round(m/60); if(h<48) return h+" hr"; return Math.round(h/24)+" days"; }
+function outcomesView(){
+  const days=state.outWin||30; const since=Date.now()-days*864e5;
+  const list=state.alerts.filter(a=>Date.parse(a.createdUtc||0)>=since);
+  const c={safe:0,expected:0,fixed:0,threat:0,ack:0,open:0};
+  const waits=[];
+  for(const a of list){
+    if(a.verdict && c[a.verdict]!=null) c[a.verdict]++; else if(open(a)) c.open++; else c.ack++;
+    if(a.decidedUtc && a.verdict && a.verdict!=="ack") waits.push(Date.parse(a.decidedUtc)-Date.parse(a.createdUtc));
+  }
+  const total=list.length||1;
+  const parts=[["safe","#34d399","It was me"],["expected","#2dd4bf","Expected"],["fixed","#7cb4ff","Fixed"],["threat","#f26b6b","Real threat"],["ack","#5f6c7c","Acknowledged"],["open","#f5b14c","Still open"]];
+  let off=25, arcs="";
+  for(const [k,col] of parts){ const pct=c[k]/total*100; if(!pct) continue; arcs+=`<circle cx="21" cy="21" r="15.9" fill="none" stroke="${col}" stroke-width="4" stroke-dasharray="${pct.toFixed(2)} ${(100-pct).toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}"/>`; off-=pct; }
+  const leg=parts.filter(([k])=>c[k]).map(([k,col,l])=>`<div><i style="background:${col}"></i>${l}<span>${c[k]}</span></div>`).join("") || `<div style="color:var(--mut)">No alerts in this window</div>`;
+  const med=median(waits.filter(x=>x>=0));
+  const top={}; for(const a of list){ top[a.title]=(top[a.title]||0)+1; }
+  const topT=Object.entries(top).sort((a,b)=>b[1]-a[1])[0];
+  const stillOpen=list.filter(open);
+  const seg=[7,30,90].map(d=>`<div class="${days===d?'on':''}" data-outwin="${d}">${d} days</div>`).join("");
+  const mine=list.length? Math.round((c.safe+c.expected)/list.length*100):0;
+  return `${topbar("Outcomes","What your alerts turned out to be")}
+    <div class="view">
+      <div class="dhead" style="margin-bottom:10px"><div class="back" data-back="alerts">‹</div><div class="seg" style="flex:1;margin:0">${seg}</div></div>
+      <div class="oring"><div style="position:relative;width:120px;height:120px"><svg width="120" height="120" viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="15.9" fill="none" stroke="var(--sfc2,#151e29)" stroke-width="4"/>${arcs}</svg>
+        <div style="position:absolute;inset:0;display:grid;place-items:center;text-align:center"><div><div style="font-size:24px;font-weight:600">${list.length}</div><div style="font-size:9.5px;color:var(--mut)">alerts</div></div></div></div>
+        <div class="oleg">${leg}</div></div>
+      <div class="ostats"><div><b>${med!=null?dur(med):"—"}</b><span>typical time to decide</span></div><div><b>${mine}%</b><span>turned out to be you or expected</span></div></div>
+      ${topT?`<div class="why" style="margin-top:10px"><b>Most common.</b> ${esc(topT[0])}, ${topT[1]} time${topT[1]===1?"":"s"}. ${c.safe+c.expected>=Math.max(3,list.length*0.6)?"Most alerts here were you or expected, so this one may be worth tuning.":""}</div>`:""}
+      <div class="idsh" style="margin-top:16px">Still open · ${stillOpen.length}</div>
+      ${stillOpen.length?stillOpen.map(alertRow).join(""):`<div class="empty" style="padding:18px">Nothing open in this window.</div>`}
+    </div>`;
+}
+
+// ---------- audit details for tenant-change and admin alerts (read on open) ----------
+state.audit = state.audit || {};
+async function loadAudit(a){
+  const k=a.rowKey; if(state.audit[k]) return;
+  state.audit[k]={loading:true};
+  try{ const r=await fetch(api(`alert-audit?pk=${encodeURIComponent(a.partitionKey||a.category)}&rk=${encodeURIComponent(k)}`),{cache:"no-store"}); state.audit[k]=r.ok?await r.json():{ok:false}; }
+  catch(_){ state.audit[k]={ok:false}; }
+  if(state.screen==="detail" && state.detail===k) render();
+}
+// Older alerts kept a short "A: x -> y | B: ..." summary; read it back as properties.
+function propsFromChanges(ch){
+  const out={}; if(!ch) return out;
+  for(const part of String(ch).split(" | ")){ const m=part.match(/^([^:]+):\s*(.*?)\s*->\s*(.*)$/); if(m) out[m[1].trim()]={old:m[2]==="(none)"?"":m[2],new:m[3]==="(none)"?"":m[3]}; }
+  return out;
+}
+const OWN_APPS={"func-watchtower":"Watchtower's own backend","Watchtower Login 2":"Watchtower's sign-in app","Watchtower Login":"Watchtower's old sign-in app"};
+const RESOURCE_NAMES={"Microsoft Graph":"Microsoft 365 (through Microsoft Graph)","Office 365 Exchange Online":"Exchange Online mail","Office 365 SharePoint Online":"SharePoint and OneDrive","Windows Azure Active Directory":"Entra ID"};
+const GUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const ISOD=/^\d{4}-\d{2}-\d{2}T/;
+function isTech(name,v){ return GUID.test(v||"") || ISOD.test(v||"") || /\.(Id|ObjectID|AppId|AppAddress|CreatedDateTime|LastModifiedDateTime)$/i.test(name) || /^(TargetId|ServicePrincipal\.Name)$/i.test(name); }
+function friendlyProp(n){ return n.replace(/^Included Updated Properties$/,"Changed settings").replace(/\./g," ").replace(/([a-z])([A-Z])/g,"$1 $2").toLowerCase(); }
+function permLevel(scope){
+  const s=String(scope||"");
+  if(!s) return "";
+  if(/ReadWrite|Write|Manage|Send|Delete|FullControl|full_access|Create|Update|Invite|Admin/i.test(s)) return "It can make changes, not just read.";
+  if(/Read/i.test(s)) return "It can read, not change.";
+  return "";
+}
+function appLabel(n){ if(!n) return "an app"; const own=OWN_APPS[n]; return own?`the ${n} app (${own})`:`the ${n} app`; }
+// Build a plain-English line and fact rows from the audit record.
+function explainAudit(a, au){
+  const P=(au&&au.props)||propsFromChanges(a.changes);
+  const T=(au&&au.targets)||[];
+  const act=(au&&au.activity)||a.activity||"";
+  const by=isMe(a.actor)?"You":(a.actor||"Someone");
+  const val=k=>(P[k]&&P[k].new)||"";
+  const out={line:"",facts:[],tech:[]};
+  const resource = val("ServicePrincipal.DisplayName") || (T[0]&&T[0].name) || "";
+  const assignee = (T.find(t=>/serviceprincipal|application/i.test(t.type||"") && t.name && t.name!==resource)||{}).name || "";
+  if(/app role assignment/i.test(act)){
+    const perm=val("AppRole.Value"), desc=val("AppRole.DisplayName");
+    const removed=/remove|delete/i.test(act);
+    out.line = removed
+      ? `${by} took away ${appLabel(assignee)}'s permission ${perm?`"${perm}" `:""}in ${RESOURCE_NAMES[resource]||resource||"Microsoft 365"}.`
+      : `${by} gave ${appLabel(assignee)} permission to ${desc?desc.charAt(0).toLowerCase()+desc.slice(1):"use "+(perm||"a new permission")} in ${RESOURCE_NAMES[resource]||resource||"Microsoft 365"}.`;
+    out.facts.push(["App", assignee?(OWN_APPS[assignee]?`${assignee} (${OWN_APPS[assignee]})`:assignee):"Not named in the log"]);
+    if(perm) out.facts.push(["Permission", `${perm}${desc?" · "+desc:""}`]);
+    const lvl=permLevel(perm); if(lvl) out.facts.push(["Access", lvl]);
+    if(!assignee && !au) out.facts.push(["Note","Open this alert again in a moment and Watchtower will look up the app's name."]);
+  } else if(/delegated permission grant|consent to application/i.test(act)){
+    const scope=val("DelegatedPermissionGrant.Scope") || val("ConsentAction.Permissions") || "";
+    const app_=assignee || (T[0]&&T[0].name) || "";
+    out.line = `${by} let ${appLabel(app_)} act for users${scope?` with these permissions: ${scope.split(/[\s,]+/).filter(Boolean).slice(0,6).join(", ")}`:""}.`;
+    out.facts.push(["App", app_||"Not named in the log"]);
+    const lvl=permLevel(scope); if(lvl) out.facts.push(["Access", lvl]);
+  } else if(/service principal credentials|certificates and secrets/i.test(act)){
+    const app_=(T[0]&&T[0].name)||"";
+    out.line = `${by} added a password or certificate to ${appLabel(app_)}, which lets that app sign in by itself.`;
+    out.facts.push(["App", app_||"Not named in the log"]);
+  } else if(/conditional access/i.test(act)){
+    const pol=(T[0]&&T[0].name)||""; const verb=/delete/i.test(act)?"deleted":/add/i.test(act)?"created":"changed";
+    out.line = `${by} ${verb} the sign-in safety rule${pol?` "${pol}"`:""}.`;
+    if(pol) out.facts.push(["Rule", pol]);
+  } else if(/add (service principal|application)/i.test(act)){
+    const app_=(T[0]&&T[0].name)||""; out.line=`${by} connected a new app to your tenant: ${app_||"name not in the log"}.`;
+    if(app_) out.facts.push(["App", app_]);
+  }
+  // Every other changed property, in words; IDs and timestamps go under Technical details.
+  const shown=new Set(["AppRole.Value","AppRole.DisplayName","ServicePrincipal.DisplayName","DelegatedPermissionGrant.Scope","ConsentAction.Permissions"]);
+  const words=[];
+  for(const [k,v] of Object.entries(P)){
+    if(shown.has(k)) continue;
+    const nv=v.new||"", ov=v.old||"";
+    if(isTech(k,nv)||isTech(k,ov)||nv.length>160){ out.tech.push([k, ov?`${ov} → ${nv}`:nv]); continue; }
+    words.push(ov&&nv ? `${friendlyProp(k)} changed from ${ov} to ${nv}` : nv ? `${friendlyProp(k)} set to ${nv}` : `${friendlyProp(k)} cleared (was ${ov})`);
+  }
+  if(words.length) out.facts.push(["What changed", words.slice(0,5).map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(". ")+"."]);
+  for(const t of T) if(t.id) out.tech.push([`${t.type||"Target"} · ${t.name||""}`, t.id]);
+  return out;
 }
 
 // ---------- files touched (Defender alerts, loaded when you open one) ----------
@@ -920,6 +1171,8 @@ async function loadFiles(a){
   try{
     const r=await fetch(api(`alert-files?pk=${encodeURIComponent(a.partitionKey||a.category)}&rk=${encodeURIComponent(k)}`),{cache:"no-store"});
     state.files[k]= r.ok ? await r.json() : {ok:false,error:"API "+r.status};
+    const fl=state.files[k];
+    if(fl && fl.ok && (fl.files||[]).length){ const fset=new Set(fl.files.map(x=>(x.site||"")+(x.folder||"")+"/"+x.file)); postEvent(a,"files",`${fset.size} file${fset.size===1?"":"s"}`); }
   }catch(e){ state.files[k]={ok:false,error:e.message}; }
   if(state.screen==="detail" && state.detail===k) render();
 }
@@ -966,6 +1219,7 @@ function filesSection(a){
 function detailView(){
   const a=state.alerts.find(x=>x.rowKey===state.detail);
   if(!a) return homeView();
+  noteViewed(a);
   const sc=sevClass(a.severity);
   const col=`var(--${sc})`, wash=`var(--${sc}w)`;
   const whenCT = a.createdUtc
@@ -1032,13 +1286,13 @@ function detailView(){
       <div class="dhead"><div class="back" data-back="1">‹</div>
         <span class="chip" style="background:${wash};color:${col}">● ${(a.severity||'').toUpperCase()}</span>
         <span class="mono" style="font-size:10px;color:var(--mut);margin-left:auto">${(a.state||'open').toUpperCase()}</span></div>
-      <div class="dtitle">${esc(a.title)}</div>
+      <div class="dtitle">${esc(a.title)}${vchip(a.verdict)}</div>
       <div class="dmeta">${esc(a.source||'')} · ${a.createdUtc?timeAgo(a.createdUtc)+' ago':''}</div>
       ${plainEnglish(a)}
       ${filesSection(a)}
       ${secs}${paraSec}
-      ${open(a)?`<div class="actbar"><button class="btn danger" data-ack="ack">Acknowledge</button><button class="btn ghost" data-ack="safe">Mark safe</button></div>`
-        :`<div class="empty" style="padding:22px">Handled — marked ${a.state}.</div>`}
+      ${decisionView(a)}
+      ${trailView(a)}
     </div>`;
 }
 
@@ -1056,6 +1310,9 @@ function settingsView(){
       </div>
       <div style="margin-top:22px;display:flex;flex-direction:column;gap:10px">
         <button class="btn ghost" id="testPush">Send myself a test push</button>
+        <button class="btn ghost" id="chkUpd">Check for updates</button>
+        <button class="btn ghost" id="seeNew">See what's new</button>
+        <div style="text-align:center;font-size:11.5px;color:var(--mut)">Watchtower ${APP_VERSION}</div>
         <a class="btn ghost" href="/.auth/logout?post_logout_redirect_uri=/" style="text-align:center;text-decoration:none;line-height:1.2">Sign out</a>
       </div>
     </div>`;
@@ -1074,6 +1331,7 @@ function attacksView(){
         <div class="cap" id="atkCap">${live?'Live · streaming':'Replay · '+ATK.win}</div>
         <div class="lb" id="atkLive" ${live?'':'style="display:none"'}><span class="d"></span> LIVE</div>
       </div>
+      <div class="aload" id="atkLoad" ${ATK.mode==='replay'?'':'hidden'}>${ATK.loadHtml()}</div>
       <div class="scrub" id="atkScrub" ${ATK.mode==='replay'?'':'hidden'}>
         <button class="play" id="atkPlay">${ATK.playing?'⏸':'▶'}</button>
         <div class="track"><canvas id="atkTrack"></canvas></div>
@@ -1147,12 +1405,50 @@ const ATK = {
     try{ const r=await fetch(url); const d=await r.json(); return (d&&d.ok)?d:null; }catch(e){ return null; }
   },
 
+  // Replay windows load in slices so the bar shows real progress and says
+  // plainly whether the full set came in.
+  SLICES:{ "24h":[4,6*36e5], "7d":[7,864e5], "30d":[15,2*864e5] },
+  prog:{ state:"idle", done:0, total:0, rows:0, capped:0, failed:0, win:"" },
+  loadHtml(){
+    const p=this.prog, unit=p.win==="24h"?"parts":"days";
+    const per=p.win==="30d"?2:1, totalDays=p.win==="24h"?p.total:p.total*per;
+    const doneUnits=p.win==="24h"?p.done:Math.min(totalDays,p.done*per);
+    const pct=p.total?Math.round(p.done/p.total*100):0;
+    const label={ "24h":"24 hours","7d":"7 days","30d":"30 days" }[p.win]||p.win;
+    if(p.state==="loading") return `<div class="row"><b>Loading ${label}</b>${p.win==="24h"?"":` · ${doneUnits} of ${totalDays} ${unit} in`}<span>${p.rows.toLocaleString()} so far</span></div><div class="bar"><i style="width:${Math.max(4,pct)}%"></i></div>`;
+    if(p.state==="ok") return `<div class="row"><b>Complete</b> · all ${label} loaded<span>${p.rows.toLocaleString()} attacks</span></div><div class="bar"><i style="width:100%"></i></div>`;
+    if(p.state==="part") return `<div class="row"><b>Partial</b> · ${p.failed?`${p.failed} part${p.failed===1?"":"s"} didn't load`:`${p.capped} ${p.capped===1?"part was":"parts were"} too busy to read in full`}<span>${p.rows.toLocaleString()} loaded</span></div><div class="bar"><i style="width:100%"></i></div>`;
+    if(p.state==="err") return `<div class="row"><b>Couldn't load ${label}</b><span>try again</span></div>`;
+    return `<div class="row" style="color:var(--mut)">Pick 24h, 7d or 30d to replay</div>`;
+  },
+  showProg(){ const el=$("atkLoad"); if(!el) return; el.className="aload"+({ok:" ok",part:" part",err:" err"}[this.prog.state]||""); el.innerHTML=this.loadHtml(); },
+  async fetchSlices(wk, seq){
+    const [n,size]=this.SLICES[wk]||[1,864e5]; const end=Date.now(); const start=end-n*size;
+    this.prog={ state:"loading", done:0, total:n, rows:0, capped:0, failed:0, win:wk }; this.showProg();
+    const parts=new Array(n); let next=0;
+    const excl=(this.hideMine && this.mine.length) ? "&exclude="+encodeURIComponent(this.mine.join(",")) : "";
+    const worker=async()=>{ while(next<n){ const i=next++; const from=new Date(start+i*size).toISOString(), to=new Date(start+(i+1)*size).toISOString();
+      let d=null; try{ const r=await fetch(api(`attacks?window=30d&from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}${excl}`)); d=await r.json(); }catch(_){}
+      if(seq!==this._seq) return;
+      if(d&&d.ok){ parts[i]=d; this.prog.rows+=d.total||0; if(d.capped) this.prog.capped++; } else this.prog.failed++;
+      this.prog.done++; this.showProg(); } };
+    await Promise.all([worker(),worker(),worker()]);
+    if(seq!==this._seq) return null;
+    const ok=parts.filter(Boolean); if(!ok.length){ this.prog.state="err"; this.showProg(); return null; }
+    this.prog.state=(this.prog.failed||this.prog.capped)?"part":"ok"; this.showProg();
+    const ips=new Set(), cities={}; let pts=[];
+    for(const d of ok){ (d.ips||[]).forEach(x=>ips.add(x)); for(const [k,v] of Object.entries(d.cities||{})) cities[k]=(cities[k]||0)+v; pts=pts.concat(d.points||[]); }
+    pts.sort((a,b)=>a.t<b.t?-1:1); if(pts.length>1400){ const st=Math.ceil(pts.length/1400); pts=pts.filter((_,i)=>i%st===0); }
+    const top=Object.entries(cities).sort((a,b)=>b[1]-a[1])[0];
+    return { ok:true, since:new Date(start).toISOString(), total:this.prog.rows, uniqueIps:ips.size, topOrigin:top?top[0]:null, points:pts };
+  },
+
   // Full (re)load for the current mode/window — seeds map, stats, feed.
   async load(){
     const seq=++this._seq;                          // only the latest load may apply its result
     const live=this.mode==="live"; const cap=$("atkCap");
     if(cap) cap.textContent=(live?'Live · streaming':'Replay · '+this.win)+' · loading…';
-    const d=await this.fetchData(this.winKey());
+    const d = live ? await this.fetchData(this.winKey()) : await this.fetchSlices(this.winKey(), seq);
     if(seq!==this._seq) return;                      // a newer window switch superseded this fetch
     if(cap) cap.textContent=(live?'Live · streaming':'Replay · '+this.win);
     if(!d) return;
@@ -1187,6 +1483,7 @@ const ATK = {
 
   setMode(m){ if(m===this.mode) return; this.mode=m; document.querySelectorAll("#atkMode button").forEach(b=>b.classList.toggle("on",b.dataset.m===m));
     const ws=$("atkWin"); if(ws) ws.classList.toggle("disabled",m==="live");
+    const al=$("atkLoad"); if(al) al.hidden=(m==="live");
     const sc=$("atkScrub"); if(sc) sc.hidden=(m!=="replay"); const lb=$("atkLive"); if(lb) lb.style.display=(m==="live")?"flex":"none";
     const fh=$("atkFeedHead"); if(fh) fh.textContent=(m==="live")?"Live feed":"Replay feed"; const cap=$("atkCap"); if(cap) cap.textContent=(m==="live"?"Live · streaming":"Replay · "+this.win);
     this.arcs=[]; this.pendingNew=[]; this.clearTrails(); this.playing=true; const pl=$("atkPlay"); if(pl) pl.textContent='⏸';
@@ -1286,7 +1583,7 @@ function confirmSheet(title, body, yesLabel, onYes){
 }
 
 function tabs(){
-  if((state.screen==="detail"||state.screen==="settings"||state.screen==="connect") && window.innerWidth<900) return "";
+  if((state.screen==="detail"||state.screen==="settings"||state.screen==="connect"||state.screen==="focus") && window.innerWidth<900) return "";
   const openCount = state.alerts.filter(open).length;
   const hs = healthSummary();
   const ic={
@@ -1295,7 +1592,7 @@ function tabs(){
     attacks:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
     health:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>'
   };
-  const on=(k)=> state.screen===k || (k==="home"&&state.screen==="geo") || (k==="health"&&state.screen==="settings");
+  const on=(k)=> state.screen===k || (k==="home"&&state.screen==="geo") || (k==="health"&&state.screen==="settings") || (k==="alerts"&&(state.screen==="focus"||state.screen==="outcomes"));
   const badge=(k)=> (k==="alerts"&&openCount)?`<span class="cnt">${openCount}</span>`
     : (k==="health"&&(hs.level==="stale"||hs.level==="down"))?`<span class="cnt" style="background:var(--warn)">!</span>`:"";
   const t=(k,l)=>`<div class="tab ${on(k)?'on':''}" data-nav="${k}">
@@ -1318,6 +1615,8 @@ function render(){
   else if(state.screen==="detail") body=detailView();
   else if(state.screen==="settings") body=settingsView();
   else if(state.screen==="health") body=healthView();
+  else if(state.screen==="focus") body=focusView();
+  else if(state.screen==="outcomes") body=outcomesView();
   app.innerHTML = body + tabs();
   // animate ring
   const ring=app.querySelector("[data-ring]");
@@ -1333,16 +1632,89 @@ function wire(){
   app.querySelectorAll("[data-filter]").forEach(el=>el.onclick=()=>{ state.filter=el.getAttribute("data-filter")||null; render(); });
   app.querySelectorAll("[data-alert]").forEach(el=>el.onclick=()=>{ state.detail=el.getAttribute("data-alert"); state.screen="detail"; render(); });
   app.querySelectorAll("[data-back]").forEach(el=>el.onclick=()=>{ const t=el.getAttribute("data-back"); state.screen=(t&&t!=="1")?t:"home"; render(); });
-  app.querySelectorAll("[data-go]").forEach(el=>el.onclick=()=>{ const g=el.getAttribute("data-go"); state.screen=g; state.filter=(g==="alerts")?(el.getAttribute("data-cat")||null):null; render(); });
+  app.querySelectorAll("[data-go]").forEach(el=>el.onclick=()=>{ const g=el.getAttribute("data-go"); if(g==="focus") state.focusDone=0; state.screen=g; state.filter=(g==="alerts")?(el.getAttribute("data-cat")||null):null; render(); });
+  app.querySelectorAll("[data-verdict]").forEach(el=>el.onclick=()=>{
+    const a = state.screen==="focus" ? focusQueue()[0] : state.alerts.find(x=>x.rowKey===state.detail);
+    if(a) decide(a, el.getAttribute("data-verdict")); });
+  app.querySelectorAll("[data-focus-skip]").forEach(el=>el.onclick=()=>{ const q=focusQueue(); if(q.length>1){ const i=state.alerts.indexOf(q[0]); state.alerts.push(state.alerts.splice(i,1)[0]); } render(); });
+  app.querySelectorAll("[data-focus-exit]").forEach(el=>el.onclick=()=>{ state.screen="alerts"; state.focusDone=0; render(); });
+  app.querySelectorAll("[data-outwin]").forEach(el=>el.onclick=()=>{ state.outWin=+el.getAttribute("data-outwin"); render(); });
   app.querySelectorAll("[data-files-all]").forEach(el=>el.onclick=()=>{ state.filesAll=state.detail; render(); });
   app.querySelectorAll("[data-ack]").forEach(el=>el.onclick=()=>{ const a=state.alerts.find(x=>x.rowKey===state.detail); if(a) ack(a, el.getAttribute("data-ack")); });
   const pb=$("pushBtn"); if(pb) pb.onclick=enablePush;
   const tp=$("testPush"); if(tp) tp.onclick=enablePush;
+  const cu=$("chkUpd"); if(cu) cu.onclick=()=>checkForUpdate(true);
+  const sn=$("seeNew"); if(sn) sn.onclick=()=>openWhatsNew(true);
   app.querySelectorAll("[data-theme-opt]").forEach(el=>el.onclick=()=>{
     theme=el.getAttribute("data-theme-opt");
     try{ localStorage.setItem(THEME_KEY, theme); }catch(_){}
     applyTheme(theme); render();
   });
+}
+
+// ---------- updates + What's new (same protocol as Helm and Donezo) ----------
+// Release checklist: bump APP_VERSION here AND VERSION in sw.js, add notes to
+// the top of CHANGELOG, then deploy.
+const APP_VERSION="2026.12.14-1";
+const CHANGELOG=[
+  {v:"2026.12.14-1",notes:[
+    "Decide each alert: It was me, Expected, Real threat or Fixed, with an optional note. Decided alerts keep a badge instead of just going gray.",
+    "Every alert now shows what happened: when it fired, when you opened it, when you checked its files and what you decided. Reopen anytime.",
+    "Focus mode walks you through undecided alerts one at a time.",
+    "Outcomes shows what your alerts turned out to be over 7, 30 or 90 days.",
+    "Attacks replay now loads in parts with a progress bar and says Complete or Partial when it's done.",
+    "Plain English now names the app that got a permission and says whether it can change things or only read.",
+    "Watchtower now tells you when an update is ready, and shows this note after updating.",
+  ]},
+];
+const SEEN_KEY="wt_whatsnew_seen";
+let swReg=null, updWorker=null, swReloading=false;
+function askVersion(w){ return new Promise(res=>{ try{ const ch=new MessageChannel(); ch.port1.onmessage=e=>res(e.data); w.postMessage("GET_VERSION",[ch.port2]); setTimeout(()=>res(null),1500); }catch(_){ res(null); } }); }
+async function onWaiting(w){
+  if(!w || !navigator.serviceWorker.controller) return;
+  const v=await askVersion(w);
+  if(v && v===APP_VERSION){ w.postMessage("SKIP_WAITING"); return; }   // this page is already the new version
+  updWorker=w; showUpdateBanner(v);
+}
+function showUpdateBanner(v){
+  if(document.querySelector(".upd")) return;
+  const el=document.createElement("div"); el.className="upd"; el.setAttribute("role","status");
+  el.innerHTML=`<div class="t"><b>Update ready</b><span>${v?"Version "+esc(v):"A new version of Watchtower is ready"}</span></div><button class="later">Later</button><button class="go">Update</button>`;
+  el.querySelector(".later").onclick=()=>el.remove();
+  el.querySelector(".go").onclick=e=>{ const b=e.currentTarget; b.disabled=true; b.textContent="Updating…";
+    if(updWorker) updWorker.postMessage("SKIP_WAITING"); else location.reload();
+    setTimeout(()=>{ if(!swReloading) location.reload(); },4000); };
+  document.body.appendChild(el);
+}
+async function checkForUpdate(manual){
+  if(!swReg){ if(manual) toast("Updates aren't available in this browser"); return; }
+  try{ await swReg.update(); }catch(_){}
+  if(swReg.waiting) onWaiting(swReg.waiting);
+  else if(manual) setTimeout(()=>{ if(swReg.waiting) onWaiting(swReg.waiting); else if(!swReg.installing) toast(`You're up to date · ${APP_VERSION}`); else toast("Downloading update…"); },1200);
+}
+function initUpdates(){
+  if(!("serviceWorker" in navigator)) return;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(swReloading||!updWorker) return; swReloading=true; location.reload(); });
+  navigator.serviceWorker.register("/sw.js").then(reg=>{
+    swReg=reg; if(reg.waiting) onWaiting(reg.waiting);
+    reg.addEventListener("updatefound",()=>{ const w=reg.installing; if(!w) return; w.addEventListener("statechange",()=>{ if(w.state==="installed") onWaiting(w); }); });
+    setInterval(()=>checkForUpdate(false),15*60e3);
+    document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") checkForUpdate(false); });
+  }).catch(()=>{});
+}
+function openWhatsNew(all){
+  const list= all ? CHANGELOG.slice(0,8) : CHANGELOG.filter(c=>c.v===APP_VERSION);
+  if(!list.length){ if(all) toast("No release notes yet"); return; }
+  const ov=document.createElement("div"); ov.className="wnov";
+  ov.innerHTML=`<div class="wnbox" role="dialog" aria-label="What's new"><h2>What's new in Watchtower</h2>${list.map(c=>`<div class="sub">Version ${esc(c.v)}${c.v===APP_VERSION?" · this version":""}</div><ul>${c.notes.map(n=>`<li>${esc(n)}</li>`).join("")}</ul>`).join("")}<div style="margin-top:16px"><button class="btn solid" id="wnOk">Got it</button></div></div>`;
+  ov.onclick=e=>{ if(e.target===ov) ov.remove(); };
+  document.body.appendChild(ov); $("wnOk").onclick=()=>ov.remove();
+}
+function maybeWhatsNew(){
+  let seen=null; try{ seen=localStorage.getItem(SEEN_KEY); }catch(_){}
+  if(seen===APP_VERSION) return;
+  try{ localStorage.setItem(SEEN_KEY,APP_VERSION); }catch(_){}
+  if(seen) openWhatsNew(false);   // first install shows nothing; updates show their notes
 }
 
 // ---------- boot ----------
@@ -1351,9 +1723,9 @@ function wire(){
 // site) has no API and would only ever show "Offline", so send it home.
 const HOME_ORIGIN = "https://gray-tree-03c29b810.3.azurestaticapps.net";
 if (/\.github\.io$/i.test(location.hostname)) { location.replace(HOME_ORIGIN + "/"); }
-if("serviceWorker" in navigator){ navigator.serviceWorker.register("/sw.js").catch(()=>{}); }
+initUpdates();
 render();
-loadConfig().then(()=>{ checkPush().then(()=>{ fetchAlerts(); fetchHealth(); fetchAtkSummary(); }); });
+loadConfig().then(()=>{ checkPush().then(()=>{ fetchAlerts(); fetchHealth(); fetchAtkSummary(); }); maybeWhatsNew(); });
 
 async function fetchHealth(){
   try{
