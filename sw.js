@@ -1,6 +1,6 @@
 // Watchtower service worker — push, notification taps, offline shell, and updates.
 // Release checklist: bump VERSION here AND APP_VERSION in index.html, then deploy both.
-const VERSION = "2026.12.14-2";
+const VERSION = "2026.12.14-3";
 const CACHE = "watchtower-" + VERSION;
 const SHELL = ["/", "/index.html", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/icon-maskable-512.png", "/apple-touch-icon.png", "/favicon.svg", "/favicon-32.png"];
 

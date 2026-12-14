@@ -94,6 +94,18 @@
   .seg{display:flex;background:var(--sfc);border:1px solid var(--bd);border-radius:11px;padding:3px;gap:2px;margin-bottom:14px}
   .seg div{flex:1;text-align:center;font-size:11.5px;font-weight:600;color:var(--mut);padding:7px 0;border-radius:8px;cursor:pointer}
   .seg div.on{background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 1px var(--bd)}
+  .seg.scroll{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .seg.scroll::-webkit-scrollbar{display:none}
+  .seg.scroll div{flex:0 0 auto;padding:7px 11px}
+  .hrow .run{margin-left:auto;align-self:center;background:none;border:1px solid var(--bd);color:var(--ink);border-radius:8px;font-size:11px;padding:5px 9px;cursor:pointer;white-space:nowrap}
+  .hrow .nt{font-size:11.5px;color:var(--mut);margin-top:3px}
+  .dgst{background:var(--sfc);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:0 0 14px}
+  .dgst .dh{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-bottom:8px}
+  .dgst .dn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .dgst .dn b{display:block;font-size:20px;font-weight:600}
+  .dgst .dn span{font-size:10.5px;color:var(--mut)}
+  .dgst .dc{font-size:12px;color:var(--mut);margin-top:10px;line-height:1.5}
+  .dgst button{margin-top:10px}
 
   .pushcard{background:var(--tealw);border:1px solid var(--bd);border-radius:15px;padding:15px 16px;margin-top:14px;display:flex;align-items:center;gap:13px}
   .pushcard .tx{flex:1}
@@ -577,16 +589,20 @@ async function checkPush(){
 // the backend can't be reached, so "All quiet" never shows over a dead backend.
 const STALE_SEC = 180;
 function watcherState(w){
-  if(!w.lastOkUtc) return "never";
+  if(w.needsPerm && (!w.lastOkUtc || (w.lastErrorUtc && Date.parse(w.lastErrorUtc)>Date.parse(w.lastOkUtc)))) return "perm";
+  const lim = w.staleMinutes ? Math.max(STALE_SEC, w.staleMinutes*60) : STALE_SEC;
+  if(!w.lastOkUtc) return (w.lastErrorUtc ? "error" : (lim>3600 ? "wait" : "never"));
   const age=(Date.now()-Date.parse(w.lastOkUtc))/1000;
-  if(w.lastErrorUtc && Date.parse(w.lastErrorUtc)>Date.parse(w.lastOkUtc)) return age>STALE_SEC?"down":"error";
-  return age>STALE_SEC?"stale":"ok";
+  if(w.lastErrorUtc && Date.parse(w.lastErrorUtc)>Date.parse(w.lastOkUtc)) return age>lim?"down":"error";
+  return age>lim?"stale":"ok";
 }
+// Waiting on a permission, or on a weekly/daily first run, isn't a fault.
+function watcherFine(st){ return st==="ok"||st==="perm"||st==="wait"; }
 function healthSummary(){
   const h=state.health;
   if(!h || !h.watchers) return { level: state.healthErr?"down":"unknown", newestOk:null, bad:[] };
   let newest=0; const bad=[];
-  for(const w of h.watchers){ const st=watcherState(w); if(w.lastOkUtc) newest=Math.max(newest,Date.parse(w.lastOkUtc)); if(st!=="ok") bad.push(w); }
+  for(const w of h.watchers){ const st=watcherState(w); if(w.lastOkUtc) newest=Math.max(newest,Date.parse(w.lastOkUtc)); if(!watcherFine(st)) bad.push(w); }
   const dataAge=(Date.now()-state.healthAt)/1000;
   let level = bad.length? "stale" : "ok";
   if(state.healthErr && dataAge>STALE_SEC) level="down";
@@ -628,6 +644,11 @@ function spark(b, color){
   return `<svg viewBox="0 0 140 20" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
 }
 
+// Categories, and the groups the filters and Home cards use.
+const CAT_LABEL={admin:"Admin roles",signin:"Sign-ins",defender:"Defender",risk:"Risky users",tamper:"Tenant changes",mail:"Mail rules",consent:"App consent",expiry:"Secret expiry",methods:"Sign-in methods",device:"Devices",share:"Guests and sharing"};
+const FILTERS=[["","All"],["signin","Sign-ins"],["mail","Mail"],["consent,expiry","Apps"],["methods,device","Accounts"],["share","Sharing"],["tamper","Tenant"],["admin","Admin"],["defender","Defender"],["risk","Risk"]];
+function inCat(a,k){ return !k || String(k).split(",").includes(a.category); }
+
 function homeView(){
   const openAlerts = state.alerts.filter(open);
   const needs = openAlerts.filter(a=>a.severity==="critical"||a.severity==="warning").length;
@@ -647,6 +668,10 @@ function homeView(){
     ["defender","Defender", "alerts"],
     ["risk","Risky users", "alerts"],
     ["admin","Admin roles", "alerts"],
+    ["mail","Mail rules", "alerts"],
+    ["consent,expiry","Apps and secrets", "alerts"],
+    ["methods,device","Sign-in methods and devices", "alerts"],
+    ["share","Guests and sharing", "alerts"],
   ].map(([k,label,go])=>{
     if(k==="attacks"){
       const a=state.atk;
@@ -654,7 +679,7 @@ function homeView(){
       const b = a ? a.buckets : new Array(24).fill(0);
       return `<button class="sig" data-go="attacks"><div class="sh"><span class="sl">${label}</span><span class="ss m">silent</span></div><div class="sv">${v}</div>${spark(b,"var(--gold)")}</button>`;
     }
-    const mine = state.alerts.filter(a=>a.category===k);
+    const mine = state.alerts.filter(a=>inCat(a,k));
     const recent = mine.filter(a=>a.createdUtc && Date.parse(a.createdUtc)>day);
     const op = mine.filter(open);
     const crit = op.some(a=>a.severity==="critical");
@@ -663,6 +688,8 @@ function homeView(){
     if(k==="defender") v = recent.length? recent.length+" new" : "Clear";
     else if(k==="admin") v = recent.length? recent.length+" changes" : "No change";
     else if(k==="signin") v = recent.length+" flagged";
+    else if(k==="consent,expiry"){ const soon=mine.filter(a=>a.category==="expiry"&&open(a)).length; v = recent.length? recent.length+" new" : (soon? soon+" expiring" : "Clear"); }
+    else if(k==="mail"||k==="share"||k==="methods,device") v = recent.length? recent.length+" new" : "Clear";
     else v = String(recent.length);
     const color = op.length ? (crit?"var(--crit)":"var(--warn)") : (k==="tamper"?"var(--warn)":"var(--teal)");
     const b = hourly(recent.map(a=>Date.parse(a.createdUtc)));
@@ -696,15 +723,36 @@ function homeView(){
     </div>`;
 }
 
+const RUNNABLE=["hunt","mailrules","devices","expiry","digest"];
+async function runWatcher(name){
+  state.running=state.running||{}; state.running[name]=true; render();
+  let msg="";
+  try{
+    const r=await fetch(api("runWatchNow?w="+encodeURIComponent(name)),{method:"POST",cache:"no-store"});
+    const j=r.ok?await r.json():{ok:false,error:"HTTP "+r.status};
+    msg = j.ok ? (j.note || (j.raised? j.raised+" new alert"+(j.raised===1?"":"s") : "Checked, nothing new")) : (j.needsPermission? "Needs "+j.needsPermission : (j.error||"Check failed"));
+  }catch(e){ msg="Couldn't reach the watchers"; }
+  state.running[name]=false;
+  toast(msg);
+  await Promise.all([fetchHealth(), fetchAlerts(true)]);
+  if(name==="digest") await loadDigest(true);
+  render();
+}
+
 function healthView(){
   const h=state.health;
   const rows = (h&&h.watchers? h.watchers : []).map(w=>{
     const st=watcherState(w);
-    const dot = st==="ok"?"var(--ok)":(st==="never"?"var(--mut)":(st==="error"?"var(--warn)":"var(--crit)"));
+    const dot = st==="ok"?"var(--ok)":(st==="never"||st==="wait"?"var(--mut)":(st==="error"||st==="perm"?"var(--warn)":"var(--crit)"));
     const okAge = w.lastOkUtc ? ago((Date.now()-Date.parse(w.lastOkUtc))/1000)+" ago" : "not yet";
-    const word = st==="ok"?"Healthy":st==="never"?"Waiting for first check":st==="error"?"Last check failed":"Behind";
-    const err = (w.lastError && st!=="ok") ? `<div class="er">${esc(w.lastError)}</div>` : "";
-    return `<div class="hrow"><span class="d" style="background:${dot}"></span><div class="tx"><div class="tt">${esc(w.label||w.name)}</div><div class="st">${word} · last good check ${okAge}${w.lastChecked?' · read '+w.lastChecked+' events':''}</div>${err}</div></div>`;
+    const word = st==="ok"?"Healthy":st==="never"?"Waiting for first check":st==="wait"?"Waiting for its first scheduled run":st==="perm"?"Needs a permission":st==="error"?"Last check failed":"Behind";
+    const err = st==="perm" ? `<div class="er">Waiting for you to grant ${esc(w.needsPerm)} (read-only).</div>`
+      : (w.lastError && st!=="ok") ? `<div class="er">${esc(w.lastError)}</div>` : "";
+    const note = w.lastNote && st==="ok" ? `<div class="nt">${esc(w.lastNote)}</div>` : "";
+    const runnable = RUNNABLE.includes(w.name);
+    const busy = state.running && state.running[w.name];
+    const btn = runnable ? `<button class="run" data-run="${esc(w.name)}" ${busy?'disabled':''}>${busy?'Checking…':'Check now'}</button>` : "";
+    return `<div class="hrow"><span class="d" style="background:${dot}"></span><div class="tx"><div class="tt">${esc(w.label||w.name)}</div><div class="st">${word} · last good check ${okAge}${w.lastChecked?' · read '+w.lastChecked+' events':''}</div>${note}${err}</div>${btn}</div>`;
   }).join("");
   const body = rows || (state.healthErr
     ? `<div class="empty">Can't reach the health check right now.</div>`
@@ -712,9 +760,9 @@ function healthView(){
   return `
     ${topbar("Health")}
     <div class="view">
-      <div class="lbl">Watchers · check every minute</div>
+      <div class="lbl">Watchers</div>
       <div class="panel">${body}</div>
-      <div class="fhint" style="margin:10px 2px 0">If a watcher stops for 10 minutes, Watchtower sends you a push. If the whole backend is down, this screen and the pill at the top turn gray.</div>
+      <div class="fhint" style="margin:10px 2px 0">The first five check every minute, mail and sharing every 5 minutes, inbox rules every 15, devices every 10, secrets once a day and the digest on Monday mornings. If one stops, Watchtower sends you a push. If the whole backend is down, this screen and the pill at the top turn gray.</div>
       <div class="lbl">App</div>
       <div class="panel"><div class="linkrow" data-nav="settings"><span>Settings</span><span style="color:var(--mut)">›</span></div></div>
     </div>`;
@@ -731,6 +779,12 @@ function subtitleOf(a){
   if(a.category==="risk"){
     return esc(a.actor||'')+(placeOf(a)!=='unknown location'?' · '+esc(placeOf(a)):'');
   }
+  if(a.category==="mail") return esc(a.mailbox||a.target||'')+(a.forwardTo?' → '+esc(a.forwardTo):(a.rule?' · rule "'+esc(a.rule)+'"':''));
+  if(a.category==="consent") return esc(a.appName||a.target||'')+(a.scopes?' · '+esc(String(a.scopes).split(" ").slice(0,3).join(", ")):'')+(a.actor?' · by '+esc(a.actor):'');
+  if(a.category==="expiry") return esc(a.appName||a.target||'')+(a.endUtc?' · '+esc(new Date(a.endUtc).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})):'');
+  if(a.category==="methods") return esc(a.person||a.target||'')+(a.method?' · '+esc(a.method):'');
+  if(a.category==="device") return esc(a.devName||a.target||'')+(a.devOwner?' · '+esc(a.devOwner):(a.actor&&a.actor!=="unknown"?' · '+esc(a.actor):''));
+  if(a.category==="share") return esc(a.guest||a.file||a.target||'')+(a.sharedWith?' → '+esc(a.sharedWith):'')+(a.actor?' · by '+esc(a.actor):'');
   return esc(a.target||'')+(a.actor?' · by '+esc(a.actor):'');
 }
 function alertRow(a){
@@ -744,8 +798,8 @@ function alertRow(a){
 
 function alertsView(){
   const f=state.filter;
-  const list=state.alerts.filter(a=>!f||a.category===f);
-  const chips=[["","All"],["admin","Admin"],["signin","Sign-ins"],["defender","Defender"],["risk","Risk"],["tamper","Tenant"]].map(([k,l])=>
+  const list=state.alerts.filter(a=>inCat(a,f));
+  const chips=FILTERS.map(([k,l])=>
     `<div class="${(f||'')===k?'on':''}" data-filter="${k}">${l}</div>`).join("");
   const rows = list.length? list.map(alertRow).join("")
     : `<div class="empty"><div class="big">✓</div>No alerts in this view</div>`;
@@ -753,7 +807,7 @@ function alertsView(){
   const lbar=`<div class="lbar"><button class="${nq?'hot':''}" data-go="focus">${nq?`Focus · ${nq} to decide`:"Focus · all caught up"}</button><button data-go="outcomes">Outcomes</button></div>`;
   return `
     ${topbar("Alerts")}
-    <div class="view">${lbar}<div class="seg">${chips}</div>${rows}</div>`;
+    <div class="view">${lbar}<div class="seg scroll">${chips}</div>${rows}</div>`;
 }
 
 // equirectangular projection: x = lon+180 (0..360), y = 90-lat (0..180).
@@ -1040,6 +1094,114 @@ function plainEnglish(a){
     techRows=ex.tech;
     means = isMe(a.actor) ? "This was done with your own account. If you made this change, it's expected and you can mark it safe." : `This was done by ${a.actor||"an unknown account"}. Attackers make changes like this after they get in, so it's worth a quick check.`;
     todo = isMe(a.actor) ? "If you didn't make this change, someone else is using your account: reset your password and sign out everywhere." : "If nobody on your side planned this, undo the change and reset the password of the account that made it.";
+  } else if(a.category==="mail"){
+    const box=a.mailbox||a.target||"a mailbox";
+    const by = a.actor && a.actor!==box && a.actor!=="unknown" ? a.actor : "";
+    const outside = a.external===true || a.external==="true";
+    if(a.mkind==="forward"){
+      line=`Mail sent to ${box} is now being forwarded to ${a.forwardTo||"another address"}${a.keep==="no"?", and no copy stays in the mailbox":""}.`;
+    } else if(a.mkind==="transport"){
+      line=`A mail flow rule${a.rule?` called "${a.rule}"`:""} was ${/created/i.test(a.title)?"created":"changed"} for your whole organization${a.forwardTo?`, and it sends copies to ${a.forwardTo}`:""}.`;
+    } else {
+      const does=[a.forwardTo?`forwards mail to ${a.forwardTo}`:"", ...(String(a.actions||"").split(", ").filter(x=>x&&!/^forwards|^redirects/.test(x)))].filter(Boolean).join(", and ");
+      line = a.title==="Existing forwarding rule found"
+        ? `${plainWho(box)} already had an inbox rule${a.rule?` called "${a.rule}"`:""} that ${does||"forwards mail"}. Watchtower found it on its first look.`
+        : `${isMe(box)?"You have":plainWho(box)+" has"} a new inbox rule${a.rule?` called "${a.rule}"`:""} that ${does||"moves mail"}${a.conditions?` when the ${a.conditions}`:""}.`;
+    }
+    add("Mailbox", box);
+    add("Sends to", a.forwardTo ? a.forwardTo+(outside?" (outside your domains)":" (inside your domains)") : "");
+    add("Rule", a.rule);
+    add("Does", a.actions);
+    add("Only when", a.conditions);
+    add("Set by", by);
+    add("From", [a.actorIp||a.ip, a.cityCountry].filter(Boolean).join(", "));
+    add("When", when);
+    means = a.forwardTo
+      ? (outside ? "Forwarding mail outside is the first thing most attackers set up after they get into a mailbox. They keep reading everything, even after the password is changed." : "This mail goes to someone inside your own domains. Still worth a look if nobody asked for it.")
+      : "Rules that hide or delete mail are how attackers keep people from seeing replies, invoices or security warnings while they work.";
+    todo = a.mkind==="forward" ? `If nobody set this up, turn forwarding off in Outlook (Settings, Mail, Forwarding) for ${box} and reset its password.`
+      : a.mkind==="transport" ? "If nobody planned this, turn the rule off in the Exchange admin center (Mail flow, Rules)."
+      : `If ${isMe(box)?"you":"they"} didn't make this rule, delete it in Outlook (Settings, Mail, Rules) and reset the password.`;
+  } else if(a.category==="consent"){
+    const app=a.appName||a.target||"an app";
+    const scopes=String(a.scopes||"").split(" ").filter(Boolean);
+    const groups=String(a.scopeGroups||"").split(" ").filter(Boolean);
+    const G={mail:"mail",files:"files in OneDrive and SharePoint",admin:"admin settings for your whole tenant",chat:"chats or calendar"};
+    const reach=groups.map(g=>G[g]).filter(Boolean);
+    if(a.ownApp==="true"){
+      line=`Watchtower's own backend was given a new permission: ${scopes.join(", ")||"see below"}.`;
+      means="This is Watchtower itself. It's expected if you just ran the permission script.";
+      todo="Nothing, if you granted it. If you didn't, check who did in Entra (Enterprise applications, func-watchtower, Permissions).";
+    } else {
+      line=`The app ${app} was given access to ${reach.length?reach.join(" and "):"your Microsoft 365 data"}${a.forEveryone==="true"?` for everyone in your tenant${a.actor?`, approved by ${plainWho(a.actor)}`:""}`:a.adminConsent==="false"&&a.actor?`, approved by ${plainWho(a.actor)} for their own account`:a.actor?`, approved by ${plainWho(a.actor)}`:""}.`;
+      means = reach.length ? "An app with this access can read, and sometimes change or send, as that person without asking for the password again. Tricking people into approving apps like this is a common attack." : "Apps you approve can act in your Microsoft 365. Check that you know this one.";
+      todo=`If you don't know ${app}, delete it in Entra (Enterprise applications, ${app}) and sign the person out everywhere.`;
+    }
+    add("App", app);
+    add("Permissions", scopes.join(", "));
+    add("Can it change things", permLevel(String(a.riskyScopes||a.scopes||"")));
+    add("Works", a.appOnly==="true" ? "On its own, with no one signed in" : a.forEveryone==="true" ? "For everyone in the tenant" : a.adminConsent==="false" ? "Only for the person who approved it" : "");
+    add("Approved by", a.actor);
+    add("When", when);
+  } else if(a.category==="expiry"){
+    const app=a.appName||a.target||"an app"; const kind=a.ctype||"secret";
+    const date=a.endUtc?new Date(a.endUtc).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",year:"numeric"}):"soon";
+    const gone=Number(a.step)===0;
+    line=`The ${kind}${a.credName?` "${a.credName}"`:""} for ${OWN_APPS[app]?`${app} (${OWN_APPS[app]})`:app} ${gone?"ran out":"runs out"} on ${date}.`;
+    add("App", app);
+    add(kind==="certificate"?"Certificate":"Secret", a.credName);
+    add(gone?"Ran out":"Runs out", date);
+    add("Days left", gone?"":String(a.daysLeft));
+    means = OWN_APPS[app] ? "When it runs out, signing in to Watchtower stops working until a new one is in place." : "Anything that signs in as this app stops working when it runs out.";
+    todo = `Make a new ${kind} in Entra (App registrations, ${app}, Certificates and secrets), put it where the app reads it${/watchtower/i.test(app)?" (for Watchtower, the Key Vault)":""}, then delete the old one.`;
+  } else if(a.category==="methods"){
+    const who=a.person||a.target||"an account";
+    const tap=/temporary access pass/i.test(a.title||"");
+    line = tap ? `A Temporary Access Pass was made for ${who}. It lets someone sign in for a short time without the password or MFA.`
+      : /removed/i.test(a.title||"") ? `${a.method||"A sign-in method"} was removed from ${isMe(who)?"your account":who}.`
+      : /default/i.test(a.title||"") ? `${who} changed which sign-in method they use by default${a.method?` to ${a.method}`:""}.`
+      : `A new sign-in method was added to ${isMe(who)?"your account":who}${a.method?`: ${a.method}`:""}.`;
+    add("Account", who);
+    add("Method", a.method);
+    add("Done by", a.byAdmin==="true" ? `An admin, ${a.actor}` : (a.actor && a.actor!==who ? a.actor : "The person themselves"));
+    add("From", a.actorIp ? `internet address ${a.actorIp}` : "");
+    add("When", when);
+    means = "Attackers who get in add their own phone, authenticator or passkey so they can come back after a password reset. A change you or they made on purpose is fine.";
+    todo = `If ${isMe(who)?"you":"they"} didn't do this, remove the method in Entra (Users, ${who}, Authentication methods) and reset the password.`;
+  } else if(a.category==="device"){
+    const dev=a.devName||a.target||"a device";
+    const owner=a.devOwner || (a.actor && a.actor!=="unknown" && !/service/i.test(a.actor) ? a.actor : "");
+    line=`A new device, ${dev}${a.devOs?` (${a.devOs})`:""}, ${/intune/i.test(a.title||"")?"was enrolled in Intune":"joined your tenant"}${owner?` for ${owner}`:""}.`;
+    add("Device", dev);
+    add("System", a.devOs);
+    add("Model", a.devModel);
+    add("How", a.devJoin);
+    add("Owner", owner);
+    add("Intune", a.devIntune ? a.devIntune+(a.devCompliance?`, ${a.devCompliance}`:"")+(a.devOwnership?`, ${a.devOwnership} device`:"") : "");
+    add("When", when);
+    means = "A device in your tenant can stay signed in to your apps. Attackers who steal a password sometimes register a device to keep their access.";
+    todo = "If you don't recognize it, disable or delete it in Entra (Devices), and check the owner's recent sign-ins.";
+  } else if(a.category==="share"){
+    if(a.guest || /guest/i.test(a.title||"")){
+      const g=a.guest||a.target||"a guest";
+      line = /accepted/i.test(a.title||"") ? `${g} accepted a guest invite and can now open what's shared with them.`
+        : `${plainWho(a.actor)} ${/added/i.test(a.title||"")?"added":"invited"} ${g} as a guest in your tenant.`;
+      add("Guest", g); add("Invited by", a.invitedBy||a.actor); add("When", when);
+      means = "Guests can open anything that's shared with them, and they show up in Teams and SharePoint.";
+      todo = "If nobody expected this guest, remove them in Entra (Users).";
+    } else {
+      const f=a.file||a.target||"a file";
+      line = a.skind==="anyone"
+        ? `${plainWho(a.actor)} shared "${f}" with a link anyone can open${a.access?`. Whoever has it ${a.access}`:""}.`
+        : `${plainWho(a.actor)} shared "${f}" with ${a.sharedWith||"someone"}, who is outside your organization.`;
+      add("File", f); add("Shared with", a.skind==="anyone" ? "Anyone with the link, no sign-in needed" : a.sharedWith);
+      add("Access", a.access); add("Shared by", a.actor);
+      add("From", [a.actorIp||a.ip, a.cityCountry].filter(Boolean).join(", "));
+      add("When", when);
+      techRows = a.path ? [["Location", a.path]] : [];
+      means = a.skind==="anyone" ? "Anyone who gets the link can open it. Links get forwarded and posted." : "People outside your organization can open this file until the share is removed.";
+      todo = "If the file is private, open it in OneDrive or SharePoint, choose Share, then Manage access, and remove the link.";
+    }
   } else {
     line=`Watchtower flagged ${a.title||"an event"}.`;
     add("Who", a.actor); add("What", a.target); add("When", when);
@@ -1137,7 +1299,31 @@ function focusView(){
 // ---------- monthly outcomes ----------
 function median(xs){ if(!xs.length) return null; const s=xs.slice().sort((a,b)=>a-b); const m=Math.floor(s.length/2); return s.length%2?s[m]:(s[m-1]+s[m])/2; }
 function dur(ms){ const m=Math.round(ms/60000); if(m<60) return m+" min"; const h=Math.round(m/60); if(h<48) return h+" hr"; return Math.round(h/24)+" days"; }
+// ---------- weekly digest ----------
+async function loadDigest(force){
+  if(state.digestAt && !force && Date.now()-state.digestAt<60000) return;
+  state.digestAt=Date.now();
+  try{ const r=await fetch(api("digest"),{cache:"no-store"}); if(r.ok){ state.digest=(await r.json()).digest||null; state.digestErr=false; } else state.digestErr=true; }
+  catch(_){ state.digestErr=true; }
+  if(state.screen==="outcomes") render();
+}
+function digestCard(){
+  const d=state.digest;
+  const busy=state.running&&state.running.digest;
+  const btn=`<button class="btn ghost small" data-run="digest" ${busy?'disabled':''}>${busy?'Sending…':"Send this week's digest now"}</button>`;
+  if(!d) return `<div class="dgst"><div class="dh">Weekly digest</div><div class="dc">Every Monday morning you'll get one push with the week in numbers. The first one hasn't gone out yet.</div>${btn}</div>`;
+  const n=(x)=>Number(x||0).toLocaleString("en-US");
+  const w=d.week||{};
+  const range=`${new Date(d.from).toLocaleDateString("en-US",{month:"short",day:"numeric"})} to ${new Date(d.to).toLocaleDateString("en-US",{month:"short",day:"numeric"})}`;
+  const cats=Object.entries(w.byCat||{}).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${CAT_LABEL[k]||k} ${v}`).join(" · ");
+  const prev=d.prev&&d.prev.attacks!=null&&d.attacks ? ` That's ${d.attacks.total>=d.prev.attacks?"up":"down"} from ${n(d.prev.attacks)} the week before.` : "";
+  return `<div class="dgst"><div class="dh">Weekly digest · ${esc(range)}</div>
+    <div class="dn"><div><b>${d.attacks?n(d.attacks.total)+(d.attacks.capped?"+":""):"—"}</b><span>attacks blocked</span></div><div><b>${n(w.total)}</b><span>alerts${w.critical?`, ${w.critical} critical`:""}</span></div><div><b>${n(d.stillOpen)}</b><span>still open</span></div></div>
+    <div class="dc">${d.attacks&&d.attacks.countries?`Blocked tries came from ${d.attacks.countries} countr${d.attacks.countries===1?"y":"ies"} and ${n(d.attacks.ips)} addresses.${prev} `:""}${w.total?`You decided ${n(w.decided)} of this week's alerts${w.threats?`, and ${w.threats} turned out to be real`:""}.`:"No new alerts that week."}${cats?`<br>${esc(cats)}`:""}</div>${btn}</div>`;
+}
+
 function outcomesView(){
+  loadDigest();
   const days=state.outWin||30; const since=Date.now()-days*864e5;
   const list=state.alerts.filter(a=>Date.parse(a.createdUtc||0)>=since);
   const c={safe:0,expected:0,fixed:0,threat:0,ack:0,open:0};
@@ -1163,6 +1349,7 @@ function outcomesView(){
       <div class="oring"><div style="position:relative;width:120px;height:120px"><svg width="120" height="120" viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="15.9" fill="none" stroke="var(--sfc2,#151e29)" stroke-width="4"/>${arcs}</svg>
         <div style="position:absolute;inset:0;display:grid;place-items:center;text-align:center"><div><div style="font-size:24px;font-weight:600">${list.length}</div><div style="font-size:9.5px;color:var(--mut)">alerts</div></div></div></div>
         <div class="oleg">${leg}</div></div>
+      ${digestCard()}
       <div class="ostats"><div><b>${med!=null?dur(med):"—"}</b><span>typical time to decide</span></div><div><b>${mine}%</b><span>turned out to be you or expected</span></div></div>
       ${topT?`<div class="why" style="margin-top:10px"><b>Most common.</b> ${esc(topT[0])}, ${topT[1]} time${topT[1]===1?"":"s"}. ${c.safe+c.expected>=Math.max(3,list.length*0.6)?"Most alerts here were you or expected, so this one may be worth tuning.":""}</div>`:""}
       <div class="idsh" style="margin-top:16px">Still open · ${stillOpen.length}</div>
@@ -1359,6 +1546,21 @@ function detailView(){
       {sh:"Change", rows:[["Event",a.title||"—"],["Activity",a.activity||"—"],["Area",a.tcategory||"—"]]},
       {sh:"Who", rows:[["Changed by",a.actor||"—"],["Target",a.target||"—"]]},
       {sh:"Timing", rows:[["When (CT)",whenCT]]},
+    ];
+  } else if(CAT_LABEL[a.category]){
+    why="";
+    const R={
+      mail:[["Mailbox",a.mailbox],["Rule",a.rule],["Forwards to",a.forwardTo],["Actions",a.actions],["Conditions",a.conditions],["Found by",a.foundBy==="snapshot"?"Inbox rules check":"Activity log"],["Activity",a.activity]],
+      consent:[["App",a.appName],["Resource",a.resource],["Permissions",a.scopes],["Admin consent",a.adminConsent],["For everyone",a.forEveryone],["Activity",a.activity]],
+      expiry:[["App",a.appName],["App ID",a.appId],["Type",a.ctype],["Name",a.credName],["Expires (UTC)",a.endUtc]],
+      methods:[["Account",a.person],["Method",a.method],["Activity",a.activity],["IP address",a.actorIp]],
+      device:[["Device",a.devName],["System",a.devOs],["Model",a.devModel],["Join type",a.devJoin],["Managed",a.devManaged],["Compliant",a.devCompliant||a.devCompliance],["Activity",a.activity]],
+      share:[["File",a.file],["Site",a.site],["Shared with",a.sharedWith||a.guest],["Access",a.access],["Activity",a.activity],["IP address",a.actorIp||a.ip]],
+    }[a.category]||[];
+    groups=[
+      {sh:CAT_LABEL[a.category], rows:R.filter(r=>r[1]!=null&&r[1]!=="")},
+      {sh:"Who", rows:[["By",a.actor||"—"],["Target",a.target||"—"]]},
+      {sh:"Timing", rows:[["When (CT)",whenCT],["Source",a.source||"—"]]},
     ];
   } else {
     why="Watchtower flagged this based on your rules. Review the details and acknowledge when handled.";
@@ -1720,6 +1922,7 @@ function wire(){
   app.querySelectorAll("[data-filter]").forEach(el=>el.onclick=()=>{ state.filter=el.getAttribute("data-filter")||null; render(); });
   app.querySelectorAll("[data-alert]").forEach(el=>el.onclick=()=>{ state.detail=el.getAttribute("data-alert"); state.screen="detail"; render(); });
   app.querySelectorAll("[data-back]").forEach(el=>el.onclick=()=>{ const t=el.getAttribute("data-back"); state.screen=(t&&t!=="1")?t:"home"; render(); });
+  app.querySelectorAll("[data-run]").forEach(el=>el.onclick=(e)=>{ e.stopPropagation(); runWatcher(el.getAttribute("data-run")); });
   app.querySelectorAll("[data-go]").forEach(el=>el.onclick=()=>{ const g=el.getAttribute("data-go"); if(g==="focus") state.focusDone=0; state.screen=g; state.filter=(g==="alerts")?(el.getAttribute("data-cat")||null):null; render(); });
   app.querySelectorAll("[data-verdict]").forEach(el=>el.onclick=()=>{
     const a = state.screen==="focus" ? focusQueue()[0] : state.alerts.find(x=>x.rowKey===state.detail);
@@ -1743,8 +1946,14 @@ function wire(){
 // ---------- updates + What's new (same protocol as Helm and Donezo) ----------
 // Release checklist: bump APP_VERSION here AND VERSION in sw.js, add notes to
 // the top of CHANGELOG, then deploy.
-const APP_VERSION="2026.12.14-2";
+const APP_VERSION="2026.12.14-3";
 const CHANGELOG=[
+  {v:"2026.12.14-3",notes:[
+    "Seven new watchers: mail forwarding and inbox rules, apps given access to mail or files, app secrets about to run out, new sign-in methods, new devices, guests and anyone-with-the-link shares.",
+    "A Monday morning digest push with the week in numbers. The latest one sits at the top of Outcomes, with a button to send it now.",
+    "Alerts has new filters (Mail, Apps, Accounts, Sharing), and Home has cards for each.",
+    "Health shows every watcher, which ones are waiting for a permission, and a Check now button for the new ones.",
+  ]},
   {v:"2026.12.14-2",notes:[
     "Open pages now update by themselves. New alerts appear without clicking around, glow in the list, and a heads-up card names them with a View button.",
     "A push that arrives while Watchtower is open refreshes the page at once.",
