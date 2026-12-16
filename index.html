@@ -1946,8 +1946,11 @@ function wire(){
 // ---------- updates + What's new (same protocol as Helm and Donezo) ----------
 // Release checklist: bump APP_VERSION here AND VERSION in sw.js, add notes to
 // the top of CHANGELOG, then deploy.
-const APP_VERSION="2026.12.14-3";
+const APP_VERSION="2026.12.16-1";
 const CHANGELOG=[
+  {v:"2026.12.16-1",notes:[
+    "Mail rules no longer alert on Outlook's built-in junk mail rule, which updates itself whenever your blocked or safe senders change. Rules that move mail anywhere else, delete it or forward it still alert.",
+  ]},
   {v:"2026.12.14-3",notes:[
     "Seven new watchers: mail forwarding and inbox rules, apps given access to mail or files, app secrets about to run out, new sign-in methods, new devices, guests and anyone-with-the-link shares.",
     "A Monday morning digest push with the week in numbers. The latest one sits at the top of Outcomes, with a button to send it now.",
