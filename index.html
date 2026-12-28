@@ -645,8 +645,8 @@ function spark(b, color){
 }
 
 // Categories, and the groups the filters and Home cards use.
-const CAT_LABEL={admin:"Admin roles",signin:"Sign-ins",defender:"Defender",risk:"Risky users",tamper:"Tenant changes",mail:"Mail rules",consent:"App consent",expiry:"Secret expiry",methods:"Sign-in methods",device:"Devices",share:"Guests and sharing"};
-const FILTERS=[["","All"],["signin","Sign-ins"],["mail","Mail"],["consent,expiry","Apps"],["methods,device","Accounts"],["share","Sharing"],["tamper","Tenant"],["admin","Admin"],["defender","Defender"],["risk","Risk"]];
+const CAT_LABEL={admin:"Admin roles",signin:"Sign-ins",defender:"Defender",risk:"Risky users",tamper:"Tenant changes",mail:"Mail rules",consent:"App consent",expiry:"Secret expiry",methods:"Sign-in methods",device:"Devices",share:"Guests and sharing",pc:"Your PC"};
+const FILTERS=[["","All"],["signin","Sign-ins"],["mail","Mail"],["consent,expiry","Apps"],["methods,device","Accounts"],["share","Sharing"],["pc","PC"],["tamper","Tenant"],["admin","Admin"],["defender","Defender"],["risk","Risk"]];
 function inCat(a,k){ return !k || String(k).split(",").includes(a.category); }
 
 function homeView(){
@@ -672,6 +672,7 @@ function homeView(){
     ["consent,expiry","Apps and secrets", "alerts"],
     ["methods,device","Sign-in methods and devices", "alerts"],
     ["share","Guests and sharing", "alerts"],
+    ["pc","Your PC", "alerts"],
   ].map(([k,label,go])=>{
     if(k==="attacks"){
       const a=state.atk;
@@ -689,7 +690,7 @@ function homeView(){
     else if(k==="admin") v = recent.length? recent.length+" changes" : "No change";
     else if(k==="signin") v = recent.length+" flagged";
     else if(k==="consent,expiry"){ const soon=mine.filter(a=>a.category==="expiry"&&open(a)).length; v = recent.length? recent.length+" new" : (soon? soon+" expiring" : "Clear"); }
-    else if(k==="mail"||k==="share"||k==="methods,device") v = recent.length? recent.length+" new" : "Clear";
+    else if(k==="mail"||k==="share"||k==="methods,device"||k==="pc") v = recent.length? recent.length+" new" : "Clear";
     else v = String(recent.length);
     const color = op.length ? (crit?"var(--crit)":"var(--warn)") : (k==="tamper"?"var(--warn)":"var(--teal)");
     const b = hourly(recent.map(a=>Date.parse(a.createdUtc)));
@@ -723,7 +724,7 @@ function homeView(){
     </div>`;
 }
 
-const RUNNABLE=["hunt","mailrules","devices","expiry","digest"];
+const RUNNABLE=["hunt","mailrules","devices","expiry","digest","pc"];
 async function runWatcher(name){
   state.running=state.running||{}; state.running[name]=true; render();
   let msg="";
@@ -784,6 +785,8 @@ function subtitleOf(a){
   if(a.category==="expiry") return esc(a.appName||a.target||'')+(a.endUtc?' · '+esc(new Date(a.endUtc).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})):'');
   if(a.category==="methods") return esc(a.person||a.target||'')+(a.method?' · '+esc(a.method):'');
   if(a.category==="device") return esc(a.devName||a.target||'')+(a.devOwner?' · '+esc(a.devOwner):(a.actor&&a.actor!=="unknown"?' · '+esc(a.actor):''));
+  if(a.category==="pc") return esc(a.pcName||'')+(a.pcAccount?' · '+esc(a.pcAccount):(a.pcWhat?' · '+esc(a.pcWhat):(a.pcTo?' · now '+esc(a.pcTo):'')))+(a.pcBy?' · by '+esc(a.pcBy):'');
+  if(a.category==="defender" && a.pcName) return esc(a.pcName)+(a.target&&a.target!==a.dcat?' · '+esc(a.target):'')+(a.dcat?' · '+esc(a.dcat):'');
   if(a.category==="share") return esc(a.guest||a.file||a.target||'')+(a.sharedWith?' → '+esc(a.sharedWith):'')+(a.actor?' · by '+esc(a.actor):'');
   return esc(a.target||'')+(a.actor?' · by '+esc(a.actor):'');
 }
@@ -1065,7 +1068,8 @@ function plainEnglish(a){
     todo = "If this wasn't a real sign-in by that person, reset their password and sign them out everywhere.";
   } else if(a.category==="defender"){
     line=`Microsoft Defender spotted something it thinks is ${a.severity==="critical"?"serious":"worth a look"}: ${a.title||"a security alert"}.`;
-    add("Affected", a.target && a.target!=="—" ? a.target : "");
+    add("Device", a.pcName ? a.pcName+(a.onWatchedPc?" (your PC)":"") : "");
+    add("Affected", a.target && a.target!=="—" && a.target!==a.dcat ? a.target : "");
     add("Type", a.dcat ? (DEF_CAT[a.dcat] || String(a.dcat).replace(/([a-z])([A-Z])/g,"$1 $2")) : "");
     add("Found by", DEF_SVC[a.svc] || a.svc || a.actor);
     add("Status", a.dstatus ? (DEF_STATUS[a.dstatus] || a.dstatus) : "");
@@ -1181,6 +1185,43 @@ function plainEnglish(a){
     add("When", when);
     means = "A device in your tenant can stay signed in to your apps. Attackers who steal a password sometimes register a device to keep their access.";
     todo = "If you don't recognize it, disable or delete it in Entra (Devices), and check the owner's recent sign-ins.";
+  } else if(a.category==="pc"){
+    const pcn=a.pcName||"your PC";
+    const by=a.pcBy ? (/^(nt authority|system)/i.test(a.pcBy) ? "Windows itself (the SYSTEM account)" : a.pcBy) : "";
+    if(a.pkind==="tamper"){
+      const blocked=/blocked/i.test(a.title||"");
+      line = blocked ? `Something on ${pcn} tried to change a Defender setting, and Defender's tamper protection stopped it.`
+        : `A Defender setting on ${pcn} was changed, or someone tried to change it.`;
+      add("Setting", a.pcWhat); add("Result", a.pcResult); add("Was", a.pcOld); add("Tried to set", a.pcNew);
+      add("Done by", by); add("Program", a.pcProcess); add("When", when);
+      techRows = [a.pcTarget?["Target",a.pcTarget]:null, a.pcCommand?["Command line",a.pcCommand]:null].filter(Boolean);
+      means = "Malware often tries to switch off antivirus first. A blocked attempt means protection held, but something on the PC still tried.";
+      todo = blocked ? "If you weren't changing Defender settings, run a full scan and look at the program named above." : "Check Windows Security on the PC right away and make sure real-time protection is on. If you didn't do this, run a full scan and treat the PC as suspect.";
+    } else if(a.pkind==="localgroup"){
+      const admin=/admin/i.test(a.title||"");
+      line=`${a.pcAccount||"An account"} was added to ${a.pcGroup||"a local group"} on ${pcn}${by?`, by ${by}`:""}.`;
+      add("Account", a.pcAccount); add("Group", a.pcGroup); add("Done by", by); add("Program", a.pcProcess); add("When", when);
+      techRows = a.pcCommand ? [["Command line",a.pcCommand]] : [];
+      means = admin ? "A local admin can do anything on the PC, including turning off protection. Attackers add one so they can come back." : "This account can now connect to the PC over Remote Desktop.";
+      todo = "If you didn't do this, remove the account in Computer Management (Local Users and Groups) and run a full scan.";
+    } else if(a.pkind==="newaccount"){
+      line=`A new local account, ${a.pcAccount||"unnamed"}, was created on ${pcn}${by?` by ${by}`:""}.`;
+      add("Account", a.pcAccount); add("Done by", by); add("Program", a.pcProcess); add("When", when);
+      means = "Local accounts live only on the PC. Attackers sometimes make one to get back in later.";
+      todo = "If you didn't make it, delete it in Settings, Accounts, Other users, and run a full scan.";
+    } else {
+      line = a.pkind==="risk" ? `Defender raised the risk level on ${pcn} from ${a.pcFrom||"none"} to ${a.pcTo}.`
+        : a.pkind==="exposure" ? `Defender raised the exposure level on ${pcn} from ${a.pcFrom||"none"} to ${a.pcTo}.`
+        : `${a.title||"Something changed on your PC"}.`;
+      add("PC", pcn); add("Risk now", a.pcRisk); add("Exposure now", a.pcExposure); add("Sensor", a.pcHealth);
+      add("Last full report", a.pcLastSeen ? new Date(a.pcLastSeen).toLocaleString("en-US",{timeZone:"America/Chicago",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}) : "");
+      add("System", a.pcOs); add("Checked", when);
+      means = a.pkind==="risk" ? "Defender raises a PC's risk when it has active alerts on it. Higher risk means something on the PC needs a look."
+        : a.pkind==="exposure" ? "Exposure goes up when the PC has unpatched weaknesses or weaker settings. It's about how easy the PC would be to attack."
+        : a.pkind==="health" ? "Defender can only protect and report on the PC while its sensor is talking to Defender. This happens when the PC is off for days, offline, or something stopped the sensor."
+        : "Defender no longer has this PC in its device list, so nothing on it is being watched.";
+      todo = a.pkind==="risk" ? "Look at the PC's alerts in the Defender portal (Assets, Devices)." : a.pkind==="exposure" ? "Run Windows Update and check the PC's recommendations in the Defender portal." : "If the PC is on and online, open Windows Security and check that protection is on, then look at the PC in the Defender portal.";
+    }
   } else if(a.category==="share"){
     if(a.guest || /guest/i.test(a.title||"")){
       const g=a.guest||a.target||"a guest";
@@ -1555,6 +1596,7 @@ function detailView(){
       expiry:[["App",a.appName],["App ID",a.appId],["Type",a.ctype],["Name",a.credName],["Expires (UTC)",a.endUtc]],
       methods:[["Account",a.person],["Method",a.method],["Activity",a.activity],["IP address",a.actorIp]],
       device:[["Device",a.devName],["System",a.devOs],["Model",a.devModel],["Join type",a.devJoin],["Managed",a.devManaged],["Compliant",a.devCompliant||a.devCompliance],["Activity",a.activity]],
+      pc:[["PC",a.pcName],["What",a.pcWhat||a.pcAccount],["Group",a.pcGroup],["Result",a.pcResult],["Changed",a.pcFrom?`${a.pcFrom} → ${a.pcTo}`:""],["Program",a.pcProcess],["Activity",a.activity]],
       share:[["File",a.file],["Site",a.site],["Shared with",a.sharedWith||a.guest],["Access",a.access],["Activity",a.activity],["IP address",a.actorIp||a.ip]],
     }[a.category]||[];
     groups=[
@@ -1946,8 +1988,13 @@ function wire(){
 // ---------- updates + What's new (same protocol as Helm and Donezo) ----------
 // Release checklist: bump APP_VERSION here AND VERSION in sw.js, add notes to
 // the top of CHANGELOG, then deploy.
-const APP_VERSION="2026.12.16-1";
+const APP_VERSION="2026.12.28-1";
 const CHANGELOG=[
+  {v:"2026.12.28-1",notes:[
+    "Watchtower now watches your PC, HOMEBASE-76, through Microsoft Defender. You get a push for every Defender alert on it, even low ones, and when its risk or exposure goes up, its Defender sensor stops reporting, or it drops out of Defender.",
+    "It also pushes when something tries to change Defender's settings on the PC, when an account is added to its local Administrators or Remote Desktop Users group, and when a new local account is made.",
+    "Your PC has its own card on Home, a PC filter in Alerts, and a row in Health with Check now.",
+  ]},
   {v:"2026.12.16-1",notes:[
     "Mail rules no longer alert on Outlook's built-in junk mail rule, which updates itself whenever your blocked or safe senders change. Rules that move mail anywhere else, delete it or forward it still alert.",
   ]},
