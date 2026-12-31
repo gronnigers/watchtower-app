@@ -984,10 +984,25 @@ const RISK_PLAIN={
   investigationsThreatIntelligence:"Microsoft's threat intelligence linked this account to known attack activity",
   adminConfirmedUserCompromised:"an admin marked this account as compromised",
 };
-const DEF_SVC={microsoftDefenderForOffice365:"Defender for Office 365 (email)",microsoftDefenderForEndpoint:"Defender for Endpoint (devices)",microsoftDefenderForIdentity:"Defender for Identity (accounts)",microsoftDefenderForCloudApps:"Defender for Cloud Apps",microsoftCloudAppSecurity:"Defender for Cloud Apps",azureAdIdentityProtection:"Entra ID Protection",microsoft365Defender:"Microsoft 365 Defender",microsoftDataLossPrevention:"Data loss prevention",microsoftDefenderForCloud:"Defender for Cloud"};
+const DEF_SVC={microsoftDefenderForOffice365:"Defender for Office 365 (email)",microsoftDefenderForEndpoint:"Defender for Endpoint (devices)",microsoftDefenderForIdentity:"Defender for Identity (accounts)",microsoftDefenderForCloudApps:"Defender for Cloud Apps",microsoftCloudAppSecurity:"Defender for Cloud Apps",azureAdIdentityProtection:"Entra ID Protection",microsoft365Defender:"Microsoft 365 Defender",microsoftDataLossPrevention:"Data loss prevention",microsoftDefenderForCloud:"Defender for Cloud",microsoftSentinel:"Microsoft Sentinel",microsoftInsiderRiskManagement:"Insider risk management",microsoftDefenderThreatIntelligenceAnalytics:"Defender threat intelligence",microsoftThreatIntelligence:"Microsoft threat intelligence",unknownFutureValue:"Microsoft Sentinel or a newer Microsoft source"};
 const DEF_CAT={InitialAccess:"Trying to get in",Persistence:"Trying to stay in",CredentialAccess:"Stealing passwords",Exfiltration:"Taking data out",Execution:"Running code",CommandAndControl:"Remote control by an attacker",LateralMovement:"Moving to other machines",PrivilegeEscalation:"Gaining admin rights",DefenseEvasion:"Hiding from security tools",Discovery:"Looking around",Impact:"Damage, like ransomware",Collection:"Gathering data",Malware:"Malware",SuspiciousActivity:"Suspicious activity",ThreatManagement:"Threat management"};
 const DEF_STATUS={new:"New, nobody has looked at it yet",inProgress:"Being looked at",resolved:"Resolved"};
 function cap(t){ return t ? t.charAt(0).toUpperCase()+t.slice(1) : t; }
+// What a Defender alert means, in plain words, from its title and type.
+// Microsoft's own rule text goes under Technical details.
+function defenderMeans(a){
+  const t=String(a.title||""), who=a.target&&/@/.test(a.target)?(isMe(a.target)?"your mailbox":a.target+"'s mailbox"):"the mailbox";
+  if(/MailItemsAccessed|mail.*(access|read)/i.test(t)) return `Defender noticed more mail being read from ${who} than it usually sees. That's often a new app or phone syncing, or a connector catching up. The card below shows which apps did the reading, from where.`;
+  if(/forward/i.test(t)) return "Mail is being sent on somewhere else automatically. Attackers set this up to keep reading mail after they lose access.";
+  if(/inbox rule|mailbox rule/i.test(t)) return "A rule now moves, deletes or forwards mail. Attackers use rules to hide replies and warnings from you.";
+  if(/phish/i.test(t)) return "A message that looks like phishing reached a mailbox, or someone clicked one. Phishing tries to get a password or a payment.";
+  if(/mass download|download/i.test(t)) return "Someone downloaded more files than usual in a short time. It can be a sync or a backup, or someone copying data out.";
+  if(/impossible travel|atypical travel/i.test(t)) return "The same account was used from two places too far apart to travel between in the time. Often a VPN, sometimes a stolen password.";
+  if(/password spray|brute/i.test(t)) return "Someone tried many passwords against your accounts. Blocked tries are noise; a success needs a password reset.";
+  const C={InitialAccess:"Defender saw what looks like someone trying to get into an account or device.",Persistence:"Defender saw a change that would let someone keep access later.",CredentialAccess:"Defender saw what looks like an attempt to steal passwords or sign-in tokens.",Exfiltration:"Defender saw data leaving in a way that could be someone taking it out.",Execution:"Defender saw a program or script run in a way attackers often use.",CommandAndControl:"Defender saw a device talking to a server that attackers use to control machines.",LateralMovement:"Defender saw activity moving from one account or machine to another.",PrivilegeEscalation:"Defender saw something trying to get admin rights.",DefenseEvasion:"Defender saw something trying to hide from or switch off security tools.",Discovery:"Defender saw something looking around at accounts, files or settings, as attackers do before acting.",Impact:"Defender saw activity that could damage or lock up data, like ransomware.",Collection:"Defender saw a lot of data being gathered, such as mail or files, more than usual for this account.",Malware:"Defender found something it believes is malware."};
+  return C[a.dcat] || "Defender watches your devices, email and accounts for attacks and raised this one. Its own description is under Technical details.";
+}
+
 // Why a sign-in failed, from Entra's error code. pwRight means the password
 // was accepted and something after it (MFA or a sign-in rule) stopped it.
 const FAIL_CODES={
@@ -1076,7 +1091,8 @@ function plainEnglish(a){
     add("Found by", DEF_SVC[a.svc] || a.svc || a.actor);
     add("Status", a.dstatus ? (DEF_STATUS[a.dstatus] || a.dstatus) : "");
     add("When", when);
-    means = a.desc ? a.desc : "Defender watches your devices, email and accounts for attacks and raised this one.";
+    means = defenderMeans(a);
+    if(a.desc) techRows = [["Microsoft's description", a.desc]];
     todo = "Open the alert in the Microsoft Defender portal to see the full story and the affected device or mailbox.";
   } else if(a.category==="risk"){
     const what = RISK_PLAIN[a.rtype] || (a.title ? a.title.toLowerCase() : "something about this account looked risky");
@@ -1497,8 +1513,14 @@ async function loadFiles(a){
 const FILE_VERB={FileDownloaded:"Downloaded",FileDownloadedFromBrowser:"Downloaded",FileSyncDownloadedFull:"Synced to a device",FileSyncDownloadedPartial:"Synced to a device",FileAccessed:"Opened",FileAccessedExtended:"Opened",FileCopied:"Copied"};
 function ctTime(iso,withDay){ try{ return new Date(iso).toLocaleString("en-US",Object.assign({timeZone:"America/Chicago",hour:"numeric",minute:"2-digit"},withDay?{month:"short",day:"numeric"}:{})); }catch(_){ return ""; } }
 function siteName(u){ try{ const p=new URL(u).pathname.split("/").filter(Boolean); return p.length>=2 ? p[1] : new URL(u).hostname.split(".")[0]; }catch(_){ return u||""; } }
+function fileAlert(a){
+  const blob=[a.title,a.dcat,a.desc].join(" ");
+  if(/file|sharepoint|onedrive|download|document|shar(e|ing)|exfiltrat|ransom|sync/i.test(a.title||"")) return true;
+  if(mailApplies(a)) return false;               // mail alerts get the mailbox card instead
+  return /file|sharepoint|onedrive|download|exfiltrat/i.test(blob) || a.dcat==="Exfiltration";
+}
 function filesSection(a){
-  if(a.category!=="defender") return "";
+  if(a.category!=="defender" || !fileAlert(a)) return "";
   const f=state.files[a.rowKey];
   if(!f){ loadFiles(a); }
   const head=`<div class="ph">Files touched</div>`;
@@ -1514,7 +1536,8 @@ function filesSection(a){
     const files=new Set(rows.map(r=>(r.site||"")+(r.folder||"")+"/"+r.file));
     const places=new Set(rows.map(r=>(r.site||"")+(r.folder||"")));
     const dl=rows.filter(r=>/Download|Sync/.test(r.action)).length;
-    sum=`${esc(f.user)} touched ${files.size} file${files.size===1?"":"s"} in ${places.size} place${places.size===1?"":"s"} between ${esc(ctTime(rows[0].t,true))} and ${esc(ctTime(rows[rows.length-1].t))} Central${dl?`, ${dl} of them downloads or syncs to a device`:""}.${f.capped?" Showing the first 500.":""}`;
+    const byApps=[...new Set(rows.map(r=>r.by).filter(Boolean))];
+    sum=`${esc(f.user)} touched ${files.size} file${files.size===1?"":"s"} in ${places.size} place${places.size===1?"":"s"} between ${esc(ctTime(rows[0].t,true))} and ${esc(ctTime(rows[rows.length-1].t))} Central${dl?`, ${dl} of them downloads or syncs to a device`:""}.${byApps.length?` Done through ${esc(byApps.join(", "))}.`:""}${f.capped?" Showing the first 500.":""}`;
   } else {
     sum=`Defender listed ${ev.length} file${ev.length===1?"":"s"} as evidence for this alert.`;
   }
@@ -1526,7 +1549,7 @@ function filesSection(a){
     if(!showAll && shown>=25) break;
     html+=`<div class="fg">${esc(g)}</div>`;
     for(const r of list){ if(!showAll && shown>=25) break; shown++;
-      html+=`<div class="fr"><b>${esc(r.file||"(no name)")}</b><span>${esc(ctTime(r.t))}</span><i>${esc(FILE_VERB[r.action]||r.action)}${r.ip?` from ${esc(r.ip)}`:""}</i></div>`; }
+      html+=`<div class="fr"><b>${esc(r.file||"(no name)")}</b><span>${esc(ctTime(r.t))}</span><i>${esc(FILE_VERB[r.action]||r.action)}${r.by?` by ${esc(r.by)}`:""}${r.ip?` from ${esc(r.ip)}`:""}</i></div>`; }
   }
   if(!rows.length) html=ev.map(e=>`<div class="fr"><b>${esc(e.file)}</b><span></span><i>${esc(e.folder)}</i></div>`).join("");
   const more = rows.length>shown ? `<button class="more" data-files-all="1">Show all ${rows.length}</button>` : "";
@@ -1622,7 +1645,7 @@ function detailView(){
     why="Microsoft Defender raised this security alert. Open it in the Defender portal to investigate the affected asset and contain if it's real.";
     groups=[
       {sh:"Alert", rows:[["Category",a.dcat||"—"],["Severity",a.severity||"—"],["Status",a.dstatus||"—"]]},
-      {sh:"Context", rows:[["Affected",a.target||"—"],["Detected by",a.svc||a.actor||"—"],["When (CT)",whenCT]]},
+      {sh:"Context", rows:[["Affected",a.target||"—"],["Detected by",DEF_SVC[a.svc]||a.svc||a.actor||"—"],["When (CT)",whenCT]]},
     ];
     if(a.desc) para=a.desc;
   } else if(a.category==="risk"){
@@ -2051,6 +2074,9 @@ const CHANGELOG=[
     "Mailbox alerts now show who read the mailbox: each app or device, where it was, which network, and how many reads, filtered to that one mailbox.",
     "A plain line on top says whether everything has read that mailbox before in the last 30 days, or names the new app, network or country that stands out.",
     "Sign-in alerts show the same breakdown for the two hours after the sign-in, and say whether anything read mail from the sign-in's address.",
+    "Files touched now shows only on file and sharing alerts, and names the app that touched each file, such as Claude's OneDrive connector, from its app ID.",
+    "Defender alerts explain what they mean in plain words. Microsoft's own rule text moved under Technical details.",
+    "Alerts from Microsoft Sentinel and other newer sources now say so instead of \"unknownFutureValue\".",
   ]},
   {v:"2026.12.28-1",notes:[
     "Watchtower now watches your PC, HOMEBASE-76, through Microsoft Defender. You get a push for every Defender alert on it, even low ones, and when its risk or exposure goes up, its Defender sensor stops reporting, or it drops out of Defender.",
