@@ -787,6 +787,10 @@ function subtitleOf(a){
   if(a.category==="expiry") return esc(a.appName||a.target||'')+(a.endUtc?' · '+esc(new Date(a.endUtc).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})):'');
   if(a.category==="methods") return esc(a.person||a.target||'')+(a.method?' · '+esc(a.method):'');
   if(a.category==="device") return esc(a.devName||a.target||'')+(a.devOwner?' · '+esc(a.devOwner):(a.actor&&a.actor!=="unknown"?' · '+esc(a.actor):''));
+  if(a.category==="pc" && /^net|^listen/.test(a.pkind||"")) return esc(a.pcName||'')+' · '+esc(a.pcProcess||'')+(a.pcWhat?' → '+esc(a.pcWhat):(a.pcPort?' port '+esc(a.pcPort):''));
+  if(a.category==="pc" && a.pkind==="logonburst") return esc(a.pcName||'')+(a.pcIp?' · from '+esc(a.pcIp):' · at the keyboard')+(a.pcAccount?' · '+esc(a.pcAccount):'');
+  if(a.category==="pc" && (a.pkind==="vuln"||a.pkind==="software")) return esc(a.pcName||'')+' · '+esc(a.pcWhat||'')+(a.pcTarget?' '+esc(a.pcTarget):'');
+  if(a.category==="pc" && a.pkind==="powershell") return esc(a.pcName||'')+' · started by '+esc(a.pcProcess||'unknown');
   if(a.category==="pc") return esc(a.pcName||'')+(a.pcAccount?' · '+esc(a.pcAccount):(a.pcWhat?' · '+esc(a.pcWhat):(a.pcTo?' · now '+esc(a.pcTo):'')))+(a.pcBy?' · by '+esc(a.pcBy):'');
   if(a.category==="defender" && a.pcName) return esc(a.pcName)+(a.target&&a.target!==a.dcat?' · '+esc(a.target):'')+(a.dcat?' · '+esc(a.dcat):'');
   if(a.category==="share") return esc(a.guest||a.file||a.target||'')+(a.sharedWith?' → '+esc(a.sharedWith):'')+(a.actor?' · by '+esc(a.actor):'');
@@ -1222,6 +1226,61 @@ function plainEnglish(a){
       techRows = a.pcCommand ? [["Command line",a.pcCommand]] : [];
       means = admin ? "A local admin can do anything on the PC, including turning off protection. Attackers add one so they can come back." : "This account can now connect to the PC over Remote Desktop.";
       todo = "If you didn't do this, remove the account in Computer Management (Local Users and Groups) and run a full scan.";
+    } else if(a.pkind==="startup"){
+      line=`A new ${a.pcStartKind||"startup item"}, "${a.pcWhat||"unnamed"}", was set up on ${pcn}${by?` by ${by}`:""}. It runs: ${a.pcTarget||"not recorded"}.`;
+      add("Name", a.pcWhat); add("Type", a.pcStartKind); add("Runs", a.pcTarget); add("Set up by", by); add("Program", a.pcProcess); add("When", when);
+      means = "Programs set to start with Windows keep running after every restart. New apps do this when you install them; malware does it to stay on the PC."+(a.pcWhy?` This one stands out because ${a.pcWhy}.`:"");
+      todo = "If you just installed something that matches, mark it Expected. If not, look at the file it runs, and remove the entry in Task Manager (Startup apps), Task Scheduler or Services.";
+    } else if(a.pkind==="powershell"){
+      line=`PowerShell on ${pcn} ran a command that ${/downloaded and ran/.test(a.title||"")?"downloaded code from the internet and ran it":/encoded/.test(a.title||"")?"was hidden in an encoded form":/hidden window/.test(a.title||"")?"ran in a hidden window":"downloaded something"}${a.pcProcess?`, started by ${a.pcProcess}`:""}.`;
+      add("Started by", a.pcProcess); add("Account", by); add("When", when);
+      if(a.pcDecoded) add("Decoded command", a.pcDecoded);
+      techRows = [a.pcCommand?["Command line",a.pcCommand]:null, a.pcParentCmd?["Started from",a.pcParentCmd]:null, a.pcFlags?["What stood out",a.pcFlags]:null].filter(Boolean);
+      means = "Attackers use PowerShell this way to fetch and run malware without saving a file. Some installers and admin scripts do it too.";
+      todo = "If you didn't run a script just then, disconnect the PC from the internet and run a full scan, then look at what started PowerShell.";
+    } else if(a.pkind==="logonburst"){
+      const remote=/RemoteInteractive|Network/i.test(a.pcLogonType||"");
+      line = remote ? `${a.pcCount} wrong passwords were tried on ${pcn} ${/RemoteInteractive/i.test(a.pcLogonType||"")?"over Remote Desktop":"over the network"} from ${a.pcIp||"the internet"} within 10 minutes.`
+        : `${a.pcCount} wrong passwords or PINs were tried at ${pcn} within 10 minutes.`;
+      add("Accounts tried", a.pcAccount); add("From", a.pcIp); add("Why it failed", a.pcResult); add("When", when);
+      means = remote ? "Someone on the internet is guessing passwords against your PC. It only works if Remote Desktop or file sharing is reachable from outside." : "Someone at the keyboard got the password wrong many times. Usually that's you; otherwise someone had the PC in front of them.";
+      todo = remote ? "Turn off Remote Desktop if you don't use it, and check your router isn't forwarding port 3389 to this PC." : "If it wasn't you, change the password and check who had access to the PC.";
+    } else if(a.pkind==="weaken"){
+      const W={exclusion:"Defender was told to skip scanning something",realtime:"Defender's real-time protection was turned off",network:"Defender's network protection was turned off",firewall:"Windows Firewall was turned off"};
+      line=`${W[a.pcWeak]||"A Defender setting was weakened"} on ${pcn}${by?`, by ${by}`:""}.`;
+      add("Change", a.pcWhat); add("Done by", by); add("Program", a.pcProcess); add("When", when);
+      techRows = [a.pcTarget?["Registry key",a.pcTarget]:null, a.pcCommand?["Command line",a.pcCommand]:null].filter(Boolean);
+      means = a.pcWeak==="exclusion" ? "Anything in an excluded folder, file type or program is never scanned. Attackers add exclusions so their files are left alone." : "With this off, the PC is far easier to infect. It's usually the first thing malware tries to do.";
+      todo = a.pcWeak==="exclusion" ? "If you didn't add it, remove it in Windows Security, Virus and threat protection settings, Exclusions, and run a full scan." : "Turn it back on in Windows Security right away. If you didn't turn it off, run a full scan and treat the PC as suspect.";
+    } else if(a.pkind==="vuln"){
+      line=`Defender found a serious weakness in ${a.pcWhat||"a program"} ${a.pcTarget||""} on ${pcn}, and attackers already have a way to use it.`;
+      add("Program", a.pcWhat); add("Version", a.pcTarget); add("Fix", a.pcFix); add("Worst score", a.pcCvss?`${a.pcCvss} out of 10`:""); add("Found", when);
+      techRows = a.pcCves ? [["CVE numbers", a.pcCves]] : [];
+      means = "A known exploit means this isn't theoretical. Unpatched software like this is a common way into a PC.";
+      todo = `Update ${a.pcWhat||"the program"} to the latest version, or uninstall it if you don't use it. The alert clears once Defender sees the new version.`;
+    } else if(a.pkind==="software"){
+      line=`New software showed up on ${pcn}: ${a.pcWhat||"a program"}${a.pcVendor?` from ${a.pcVendor}`:""}.`;
+      add("Program", a.pcWhat); add("Vendor", a.pcVendor); add("Version", a.pcTarget); add("Noticed", when);
+      means = "Defender lists the software on your PC every few hours. Microsoft's own apps stay quiet; anything else new shows here, including apps Intune sends.";
+      todo = "If you installed it, mark it Expected. If you don't recognize it, look it up and uninstall it in Settings, Apps.";
+    } else if(a.pkind==="netin"){
+      line=`${pcn} accepted a connection from the internet${a.pcIp?` (${a.pcIp})`:""} on port ${a.pcPort||"?"}, handled by ${a.pcProcess||"a program"}.`;
+      add("Program", a.pcProcess); add("Port", a.pcPort); add("From", a.pcIp); add("Connections", a.pcCount); add("When", when);
+      techRows = a.pcTarget ? [["Program folder", a.pcTarget]] : [];
+      means = "A home PC behind a router should almost never take connections from the internet. This means a port is open to the outside, by your router or a program.";
+      todo = "If you don't know why, close the port on your router and check what the program is.";
+    } else if(a.pkind==="netout"){
+      line=`${a.pcProcess||"A built-in Windows tool"} on ${pcn} connected to ${a.pcWhat||"an internet address"}${a.pcPort?` on port ${a.pcPort}`:""}, which it hasn't reached in the last 30 days.`;
+      add("Program", a.pcProcess); add("Reached", a.pcWhat); add("Addresses", a.pcIp); add("Connections", a.pcCount); add("When", when);
+      techRows = [a.pcCommand?["Command line",a.pcCommand]:null, a.pcParentCmd?["Started by",a.pcParentCmd]:null].filter(Boolean);
+      means = "Malware often borrows Windows' own tools to call home, because they're trusted. A new destination from one of them is worth a look.";
+      todo = "If the site is one you recognize, mark it Expected. If not, look at the command line under Technical details and run a full scan.";
+    } else if(a.pkind==="listen"){
+      line=`${a.pcProcess||"A program"} on ${pcn} started listening on port ${a.pcPort||"?"}, a port it hasn't used in the last 30 days.`;
+      add("Program", a.pcProcess); add("Port", a.pcPort); add("Protocol", a.pcProto); add("On address", a.pcIp); add("When", when);
+      techRows = a.pcTarget ? [["Program folder", a.pcTarget]] : [];
+      means = "A listening port lets other devices connect to this program. New apps and dev tools do this; so does malware that wants a way back in.";
+      todo = "If you just started something that serves a page or shares files, mark it Expected. Otherwise check the program and close it.";
     } else if(a.pkind==="newaccount"){
       line=`A new local account, ${a.pcAccount||"unnamed"}, was created on ${pcn}${by?` by ${by}`:""}.`;
       add("Account", a.pcAccount); add("Done by", by); add("Program", a.pcProcess); add("When", when);
@@ -2068,8 +2127,13 @@ function wire(){
 // ---------- updates + What's new (same protocol as Helm and Donezo) ----------
 // Release checklist: bump APP_VERSION here AND VERSION in sw.js, add notes to
 // the top of CHANGELOG, then deploy.
-const APP_VERSION="2026.12.31-1";
+const APP_VERSION="2026.12.31-2";
 const CHANGELOG=[
+  {v:"2026.12.31-2",notes:[
+    "Nine new checks on your PC: new startup programs, risky PowerShell, bursts of failed sign-ins, connections accepted from the internet, built-in Windows tools reaching new sites, programs opening new ports, Defender or the firewall being weakened, serious weaknesses with a known exploit, and new software.",
+    "Each one compares with the last 30 days on your PC, so the things you normally do stay quiet.",
+    "Health tells you if Windows isn't logging service installs or account changes, which some checks need.",
+  ]},
   {v:"2026.12.31-1",notes:[
     "Mailbox alerts now show who read the mailbox: each app or device, where it was, which network, and how many reads, filtered to that one mailbox.",
     "A plain line on top says whether everything has read that mailbox before in the last 30 days, or names the new app, network or country that stands out.",
