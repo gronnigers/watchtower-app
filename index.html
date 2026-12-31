@@ -205,6 +205,8 @@
   .aload.ok{border-color:rgba(52,211,153,.35)} .aload.ok .bar i{background:#34d399} .aload.ok b{color:#34d399}
   .aload.part{border-color:rgba(245,177,76,.4)} .aload.part .bar i{background:#f5b14c} .aload.part b{color:#f5b14c}
   .aload.err b{color:#f26b6b}
+  .mailx .mv{font-size:14px;font-weight:600;line-height:1.45;margin-bottom:6px}
+  .mailx .newtag{font:600 9.5px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--crit);border:1px solid var(--crit);border-radius:6px;padding:1px 5px;margin-left:4px;vertical-align:1px}
   .files .more{margin-top:10px;background:none;border:1px solid var(--bd);color:var(--ink);border-radius:10px;padding:8px 12px;font:500 12.5px Inter,sans-serif;cursor:pointer}
   .actbar{display:flex;gap:9px;margin-top:18px}
 
@@ -1532,6 +1534,58 @@ function filesSection(a){
   return `<div class="files">${head}<div class="fs">${sum}</div>${html}${more}${perm}</div>`;
 }
 
+// ---------- who read the mailbox (mailbox and sign-in alerts) ----------
+state.mailx = state.mailx || {};
+const MAIL_CATS=["defender","mail","signin","risk"];
+function mailApplies(a){
+  if(!MAIL_CATS.includes(a.category)) return false;
+  if(a.category==="defender") return /mail|mailbox|exchange|inbox|outlook/i.test([a.title,a.dcat,a.desc].join(" ")) && /@/.test(a.target||a.actor||"");
+  if(a.category==="signin"||a.category==="risk") return /@/.test(a.actor||"");
+  return true;
+}
+async function loadMail(a, refresh){
+  const k=a.rowKey; if(state.mailx[k] && !refresh) return;
+  state.mailx[k]={loading:true};
+  try{
+    const r=await fetch(api(`alert-mail-access?pk=${encodeURIComponent(a.partitionKey||a.category)}&rk=${encodeURIComponent(k)}${refresh?"&refresh=1":""}`),{cache:"no-store"});
+    state.mailx[k]= r.ok ? await r.json() : {ok:false,error:"API "+r.status};
+  }catch(e){ state.mailx[k]={ok:false,error:e.message}; }
+  if(state.screen==="detail" && state.detail===k) render();
+}
+const MV_COLOR={known:"var(--teal)",none:"var(--mut)",unknown:"var(--mut)",watch:"var(--warn)",new:"var(--crit)"};
+function mailSection(a){
+  if(!mailApplies(a)) return "";
+  const m=state.mailx[a.rowKey];
+  if(!m) loadMail(a);
+  const head=`<div class="ph">Who read the mailbox</div>`;
+  const wrap=(inner)=>`<div class="files mailx">${head}${inner}</div>`;
+  if(!m || m.loading){
+    const pre=a.mailVerdict?`<div class="mv" style="color:${MV_COLOR[a.mailVerdict.level]||"var(--ink)"}">${esc(a.mailVerdict.line)}</div>`:"";
+    return wrap(pre+`<div class="fs" style="color:var(--mut)">Looking up mail reads…</div>`);
+  }
+  if(m.applies===false) return "";
+  if(m.needsPermission) return wrap(`<div class="fs">Watchtower needs its threat hunting permission back before it can list mail reads.</div>`);
+  if(m.ok===false) return wrap(`<div class="fs">Couldn't load mail reads just now. Open the alert again in a minute.</div>`);
+  if(m.tooOld) return wrap(`<div class="fs">Microsoft keeps mail read records for 30 days, and this alert is older than that.</div>`);
+  const w=m.window||{};
+  const span=`between ${esc(ctTime(w.from,true))} and ${esc(ctTime(w.to,true))} Central`;
+  const v=m.verdict||{};
+  const groups=m.groups||[];
+  const showAll=state.mailAll===a.rowKey;
+  const list=showAll?groups:groups.slice(0,12);
+  const rows=list.map(g=>{
+    const where=[g.city,g.country].filter(Boolean).join(", ");
+    const net=[g.isp, g.ip].filter(Boolean).join(" · ");
+    const isNew=(v.newApps||[]).includes(g.app)||(v.newNets||[]).includes(g.isp)||(v.newCountries||[]).includes(g.country);
+    return `<div class="fr"><b>${esc(g.app)}${isNew?` <span class="newtag">new</span>`:""}</b><span>${g.times.toLocaleString()} read${g.times===1?"":"s"}</span><i>${esc(where||"Location not recorded")}${net?` · ${esc(net)}`:""}${g.last?` · last ${esc(ctTime(g.last,true))}`:""}</i></div>`;
+  }).join("");
+  const more=groups.length>list.length?`<button class="more" data-mail-all="1">Show all ${groups.length}</button>`:"";
+  const settle=m.settling?`<div class="fs" style="margin-top:8px;color:var(--mut)">Microsoft can take a couple of hours to log mail reads, so this may grow. <a href="#" data-mail-refresh="1" style="color:var(--teal)">Check again</a></div>`:"";
+  const total=(v.total||0).toLocaleString();
+  const lead=groups.length?`${esc(m.mailbox)}: ${total} mail read${v.total===1?"":"s"} ${span}.`:`${esc(m.mailbox)}: no mail reads ${span}.`;
+  return wrap(`<div class="mv" style="color:${MV_COLOR[v.level]||"var(--ink)"}">${esc(v.line||"")}</div><div class="fs">${lead}</div>${rows}${more}${settle}`);
+}
+
 function detailView(){
   const a=state.alerts.find(x=>x.rowKey===state.detail);
   if(!a) return homeView();
@@ -1621,6 +1675,7 @@ function detailView(){
       <div class="dtitle">${esc(a.title)}${vchip(a.verdict)}</div>
       <div class="dmeta">${esc(a.source||'')} · ${a.createdUtc?timeAgo(a.createdUtc)+' ago':''}</div>
       ${plainEnglish(a)}
+      ${mailSection(a)}
       ${filesSection(a)}
       ${secs}${paraSec}
       ${decisionView(a)}
@@ -1972,6 +2027,8 @@ function wire(){
   app.querySelectorAll("[data-focus-skip]").forEach(el=>el.onclick=()=>{ const q=focusQueue(); if(q.length>1){ const i=state.alerts.indexOf(q[0]); state.alerts.push(state.alerts.splice(i,1)[0]); } render(); });
   app.querySelectorAll("[data-focus-exit]").forEach(el=>el.onclick=()=>{ state.screen="alerts"; state.focusDone=0; render(); });
   app.querySelectorAll("[data-outwin]").forEach(el=>el.onclick=()=>{ state.outWin=+el.getAttribute("data-outwin"); render(); });
+  app.querySelectorAll("[data-mail-all]").forEach(el=>el.onclick=()=>{ state.mailAll=state.detail; render(); });
+  app.querySelectorAll("[data-mail-refresh]").forEach(el=>el.onclick=(e)=>{ e.preventDefault(); const a=state.alerts.find(x=>x.rowKey===state.detail); if(a) loadMail(a,true); });
   app.querySelectorAll("[data-files-all]").forEach(el=>el.onclick=()=>{ state.filesAll=state.detail; render(); });
   app.querySelectorAll("[data-ack]").forEach(el=>el.onclick=()=>{ const a=state.alerts.find(x=>x.rowKey===state.detail); if(a) ack(a, el.getAttribute("data-ack")); });
   const pb=$("pushBtn"); if(pb) pb.onclick=enablePush;
@@ -1988,8 +2045,13 @@ function wire(){
 // ---------- updates + What's new (same protocol as Helm and Donezo) ----------
 // Release checklist: bump APP_VERSION here AND VERSION in sw.js, add notes to
 // the top of CHANGELOG, then deploy.
-const APP_VERSION="2026.12.28-1";
+const APP_VERSION="2026.12.31-1";
 const CHANGELOG=[
+  {v:"2026.12.31-1",notes:[
+    "Mailbox alerts now show who read the mailbox: each app or device, where it was, which network, and how many reads, filtered to that one mailbox.",
+    "A plain line on top says whether everything has read that mailbox before in the last 30 days, or names the new app, network or country that stands out.",
+    "Sign-in alerts show the same breakdown for the two hours after the sign-in, and say whether anything read mail from the sign-in's address.",
+  ]},
   {v:"2026.12.28-1",notes:[
     "Watchtower now watches your PC, HOMEBASE-76, through Microsoft Defender. You get a push for every Defender alert on it, even low ones, and when its risk or exposure goes up, its Defender sensor stops reporting, or it drops out of Defender.",
     "It also pushes when something tries to change Defender's settings on the PC, when an account is added to its local Administrators or Remote Desktop Users group, and when a new local account is made.",
